@@ -1,0 +1,91 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag to publish (e.g. v0.2.0)"
+        required: false
+        default: "v0.2.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            args: ""
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: rel
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          elif [[ -n "${{ github.event.inputs.tag_name }}" ]]; then
+            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v0.2.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tauriScript: cargo tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ steps.rel.outputs.tag }}
+          releaseName: CVEDeck ${{ steps.rel.outputs.tag }}
+          releaseBody: |
+            ## CVEDeck 七合一中文离线漏洞情报与红蓝演练终端 (${{ steps.rel.outputs.tag }})
+
+            请根据您的操作系统下载下方对应的安装包：
+            - **macOS (Apple Silicon M1/M2/M3/M4)**: `CVEDeck_*_aarch64.dmg`
+            - **macOS (Intel x86_64)**: `CVEDeck_*_x64.dmg`
+            - **Windows 10 / 11 (64-bit)**: `CVEDeck_*_x64-setup.exe` 或 `*.msi`
+            - **Linux**: Debian/Ubuntu/Kali `*.deb` · Fedora `*.rpm` · 通用 `*.AppImage`
+
+            > **macOS 首次启动说明**：将 `CVEDeck.app` 拖入 `/Applications` 后，若提示无法打开，在终端执行：
+            > `xattr -cr /Applications/CVEDeck.app && open -a CVEDeck`
+          releaseDraft: false
+          prerelease: false

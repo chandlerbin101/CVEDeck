@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CVEDeck",
+  "version": "0.2.0",
+  "identifier": "io.github.hacker2025998.cvedeck",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "CVEDeck — 离线漏洞情报库",
+        "width": 1480,
+        "height": 940,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Education",
+    "shortDescription": "集全球公开漏洞、利用代码与补丁情报于一体的离线桌面知识库，专为 CTF 选手与渗透测试工程师打造。",
+    "longDescription": "CVEDeck 将全球公开漏洞情报（NVD、CISA KEV、EPSS、Exploit-DB、Metasploit、Nuclei、GitHub PoC、OSV/GitHub Advisories、MITRE CWE/CAPEC/ATT&CK 与 Vulhub 靶场）完整同步至本地数据库：涵盖实时动态、129 个细分安全分类、全产品版本漏洞图谱、单漏洞全景详情页（含 EXP、补丁、实战工具与原理解析）、学习靶场中心与 Claude AI 助手。",
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}
